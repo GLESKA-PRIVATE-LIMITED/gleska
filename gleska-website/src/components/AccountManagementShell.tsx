@@ -19,7 +19,6 @@ import {
   Users,
   X,
   Clock,
-  Coins,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import GoleskaWordmark from "@/components/brand/GoleskaWordmark";
@@ -148,9 +147,6 @@ export default function AccountManagementShell({
     { href: "/employer/dashboard#create-job", label: "Post a Job & Sites", icon: Briefcase, isPage: false },
     { href: "/employer/workers", label: "Workers", icon: Users, isPage: true },
     { href: "/employer/attendance", label: "Attendance", icon: Clock, isPage: true },
-    { href: "/employer/subscription", label: "Subscription", icon: CreditCard, isPage: true },
-    { href: "/employer/billing", label: "AI Credits", icon: Coins, isPage: true },
-    { href: "/employer/security", label: "Security & Settings", icon: ShieldCheck, isPage: true },
   ];
 
   const workerNav = [
@@ -213,15 +209,18 @@ export default function AccountManagementShell({
           </Link>
         )
       ))}
-      <Link
-        href={helpHref}
-        onClick={mobile ? closeMobile : undefined}
-        className={linkClass(helpHref, mobile)}
-        title="Help"
-      >
-        <HelpCircle size={19} className="shrink-0" />
-        {(isSidebarOpen || mobile) && <span>Help</span>}
-      </Link>
+      {/* Employers reach Help (and Subscription, AI Credits, Security) from the Profile page. */}
+      {!employer && (
+        <Link
+          href={helpHref}
+          onClick={mobile ? closeMobile : undefined}
+          className={linkClass(helpHref, mobile)}
+          title="Help"
+        >
+          <HelpCircle size={19} className="shrink-0" />
+          {(isSidebarOpen || mobile) && <span>Help</span>}
+        </Link>
+      )}
     </div>
   );
 

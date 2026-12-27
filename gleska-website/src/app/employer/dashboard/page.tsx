@@ -7,7 +7,6 @@ import { isAxiosError } from "axios";
 import {
   Check,
   Users,
-  Briefcase,
   Loader2,
   MapPin,
   Plus,
@@ -16,11 +15,7 @@ import {
   ArrowRight,
   ChevronRight,
   ChevronDown,
-  ChevronUp,
   RotateCcw,
-  Calendar,
-  Clock,
-  Award,
   Eye,
   Sparkles,
   CheckCircle2,
@@ -30,6 +25,8 @@ import {
   Mic,
   MicOff,
   Plug,
+  AlertCircle,
+  MinusCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/lib/api";
@@ -334,7 +331,6 @@ export default function EmployerDashboard() {
   const [touchedFields, setTouchedFields] = React.useState<Record<string, boolean>>({});
 
   const [createJobTab, setCreateJobTab] = React.useState<"ai" | "manual">("ai");
-  const [isDraftExpandedMobile, setIsDraftExpandedMobile] = React.useState(true);
   const [hiringConversationId, setHiringConversationId] = React.useState<string | null>(null);
   const [hiringStateRevision, setHiringStateRevision] = React.useState(0);
   const [hiringJobId, setHiringJobId] = React.useState("");
@@ -1836,6 +1832,17 @@ export default function EmployerDashboard() {
   }
 
   const hiringEligibleJobs = jobs.filter((job) => job.status === "SEARCHING");
+  // How many of the 8 job details the AI draft has (same rule as the former preview counter).
+  const hiringDraftDetailCount = [
+    Boolean(hiringJobDraft.title),
+    hiringJobDraft.headcount_required != null,
+    hiringJobDraft.max_daily_salary != null,
+    hiringJobDraft.work_duration_days != null,
+    Boolean(hiringJobDraft.work_timing),
+    hiringJobDraft.min_experience != null,
+    Boolean(hiringJobSiteName || hiringSelectedJobSiteId),
+    Boolean(hiringJobDraft.required_skills && hiringJobDraft.required_skills.length > 0),
+  ].filter(Boolean).length;
   const hiringSelectedJob = jobs.find((job) => job.id === hiringJobId);
   const hiringSelectedJobIsEligible = hiringEligibleJobs.some((job) => job.id === hiringJobId);
 
@@ -1851,21 +1858,24 @@ export default function EmployerDashboard() {
       onLogout={() => void logout()}
     >
       <div className="flex-1 min-w-0">
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+        <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-12">
           {/* Summary Cards */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6">
             {/* Subscription */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="font-bold">Subscription</h2>
+            <section className="min-w-0 rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="text-xs sm:text-base font-semibold sm:font-bold leading-tight">Subscription</h2>
               {employerProfile?.employer_type === "INDIVIDUAL" ? (
                 <>
-                  <p className="mt-5 text-xl font-bold text-slate-900 dark:text-white">
-                    {employerProfile.commission_required_for_next_worker ? "Commission required for next worker" : "Free-worker entitlement available"}
+                  <p className={`mt-1.5 sm:mt-5 flex items-start gap-1.5 text-xs sm:text-xl font-bold ${employerProfile.commission_required_for_next_worker ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+                    {employerProfile.commission_required_for_next_worker
+                      ? <AlertCircle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" />
+                      : <CheckCircle2 aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" />}
+                    <span>{employerProfile.commission_required_for_next_worker ? "Commission required for next worker" : "Free-worker entitlement available"}</span>
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 hidden text-sm text-slate-500 sm:block">
                     {employerProfile.free_workers_used} of {employerProfile.free_worker_limit} free unique workers used
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 hidden text-sm text-slate-500 sm:block">
                     {employerProfile.free_workers_remaining > 0
                       ? `${employerProfile.free_workers_remaining} free workers remaining`
                       : `₹${employerProfile.commission_amount} per additional unique worker`}
@@ -1873,30 +1883,41 @@ export default function EmployerDashboard() {
                 </>
               ) : (
                 <>
-                  <p className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
-                    {employerProfile?.trial_active ? "FREE TRIAL ACTIVE" : employerProfile?.subscription_active ? "Active" : employerProfile?.payment_required ? "Payment Required" : "Not Active"}
-                  </p>
+                  {(() => {
+                    // Colour follows the real state; the label (and icon) carry the meaning too.
+                    const label = employerProfile?.trial_active ? "FREE TRIAL ACTIVE" : employerProfile?.subscription_active ? "Active" : employerProfile?.payment_required ? "Payment Required" : "Not Active";
+                    const tone = employerProfile?.trial_active || employerProfile?.subscription_active
+                      ? "text-emerald-700 dark:text-emerald-400"
+                      : employerProfile?.payment_required ? "text-red-700 dark:text-red-400" : "text-slate-600 dark:text-slate-300";
+                    const Icon = employerProfile?.trial_active || employerProfile?.subscription_active ? CheckCircle2 : employerProfile?.payment_required ? AlertCircle : MinusCircle;
+                    return (
+                      <p className={`mt-1.5 sm:mt-5 flex items-start gap-1.5 text-sm sm:text-2xl font-bold leading-tight ${tone}`}>
+                        <Icon aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:mt-1 sm:h-5 sm:w-5" />
+                        <span>{label}</span>
+                      </p>
+                    );
+                  })()}
                   {formatSubscriptionExpiry(employerProfile?.subscription_valid_until) || formatSubscriptionExpiry(employerProfile?.trial_ends_at) ? (
-                    <p className="mt-1 text-sm text-slate-500">Active until {formatSubscriptionExpiry(employerProfile?.subscription_valid_until) || formatSubscriptionExpiry(employerProfile?.trial_ends_at)}</p>
+                    <p className="mt-1 hidden text-sm text-slate-500 sm:block">Active until {formatSubscriptionExpiry(employerProfile?.subscription_valid_until) || formatSubscriptionExpiry(employerProfile?.trial_ends_at)}</p>
                   ) : null}
-                  <p className="mt-1 text-sm text-slate-500">Business Subscription</p>
+                  <p className="mt-1 hidden text-sm text-slate-500 sm:block">Business Subscription</p>
                 </>
               )}
             </section>
 
             {/* Active Employees: distinct workers hired (accepted) on this business's live jobs —
                 active_count from /api/v1/employers/me/available-worker-count. */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="font-bold">Active Employees</h2>
-              <p className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
+            <section className="min-w-0 rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="text-xs sm:text-base font-semibold sm:font-bold leading-tight">Active Employees</h2>
+              <p className="mt-1.5 sm:mt-5 text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
                 {activeWorkerCount}
               </p>
             </section>
 
             {/* Available Matches Card */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="font-bold">Available Matches</h2>
-              <p className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
+            <section className="min-w-0 rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="text-xs sm:text-base font-semibold sm:font-bold leading-tight">Available Matches</h2>
+              <p className="mt-1.5 sm:mt-5 text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
                 {availableWorkerCount}
               </p>
             </section>
@@ -1904,49 +1925,43 @@ export default function EmployerDashboard() {
 
 
           {/* CREATE JOB — UNIFIED TABBED CARD */}
-          <div id="job-assistant" className="my-8 sm:my-10 w-full">
+          <div id="job-assistant" className="my-4 sm:my-10 w-full">
             <div className="rounded-3xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900">
 
-              {/* ── Card Header ───────────────────────────────────────────── */}
-              <div className="flex flex-col gap-4 border-b border-slate-100 px-5 pt-5 pb-4 sm:px-6 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+              {/* ── Card Header: heading (left) · segmented control (centre) · manual-form pills (right) ── */}
+              <div className="grid grid-cols-1 items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5 md:grid-cols-[1fr_auto_1fr] dark:border-slate-800">
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">{jobFormCopy.createJobTitle}</h2>
 
-                {/* Left: title + tabs */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                  <h2 className="font-bold text-slate-900 dark:text-white">{jobFormCopy.createJobTitle}</h2>
-
-                  {/* Tabs */}
-                  <div role="tablist" className="flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
-                    <button
-                      role="tab"
-                      type="button"
-                      aria-selected={createJobTab === "ai"}
-                      onClick={() => setCreateJobTab("ai")}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                        createJobTab === "ai"
-                          ? "bg-[#080808] text-white shadow-sm dark:bg-white dark:text-slate-900"
-                          : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                      }`}
-                    >
-                      AI Assistant
-                    </button>
-                    <button
-                      role="tab"
-                      type="button"
-                      aria-selected={createJobTab === "manual"}
-                      onClick={() => setCreateJobTab("manual")}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                        createJobTab === "manual"
-                          ? "bg-[#080808] text-white shadow-sm dark:bg-white dark:text-slate-900"
-                          : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                      }`}
-                    >
-                      Manual Form
-                    </button>
-                  </div>
+                <div role="tablist" aria-label="Create job mode" className="justify-self-center inline-flex rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
+                  <button
+                    role="tab"
+                    type="button"
+                    aria-selected={createJobTab === "ai"}
+                    onClick={() => setCreateJobTab("ai")}
+                    className={`rounded-full px-5 py-2 text-sm sm:px-6 sm:text-[15px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                      createJobTab === "ai"
+                        ? "bg-[#080808] text-white shadow-sm dark:bg-white dark:text-slate-900"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                    }`}
+                  >
+                    AI Assistant
+                  </button>
+                  <button
+                    role="tab"
+                    type="button"
+                    aria-selected={createJobTab === "manual"}
+                    onClick={() => setCreateJobTab("manual")}
+                    className={`rounded-full px-5 py-2 text-sm sm:px-6 sm:text-[15px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                      createJobTab === "manual"
+                        ? "bg-[#080808] text-white shadow-sm dark:bg-white dark:text-slate-900"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                    }`}
+                  >
+                    Manual Form
+                  </button>
                 </div>
 
-                {/* Right: job-site selector + status badge */}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 md:justify-self-end">
                   {/* Status badge — shown only on manual tab */}
                   {createJobTab === "manual" && (
                     <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
@@ -1979,54 +1994,32 @@ export default function EmployerDashboard() {
               <div
                 role="tabpanel"
                 hidden={createJobTab !== "ai"}
-                className="p-4 sm:p-6"
+                className="p-3 sm:p-6"
               >
-                <div className="grid min-h-0 items-stretch gap-5 lg:grid-cols-12">
-                  <section className="flex h-[460px] sm:h-[540px] lg:h-[600px] min-h-0 flex-col rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
-                    {/* Header Toolbar */}
-                    <div className="flex flex-none flex-col gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                            AI Assistant
-                          </h3>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Active
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={startNewHiringConversation}
-                            disabled={isHiringAgentSending || isHiringConversationLoading}
-                            className="btn-mono inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer"
-                            title="Start new conversation"
-                          >
-                            <RotateCcw size={11} />
-                            <span className="hidden sm:inline">New Chat</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => router.push("/employer/connectors")}
-                            className="btn-mono inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 cursor-pointer"
-                            title="Manage AI connectors"
-                          >
-                            <Plug size={11} />
-                            <span className="hidden sm:inline">Connectors</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
+                {/* Full-width AI Assistant workspace. The job draft is reviewed and confirmed inside the
+                    conversation (review card below the messages), so no separate preview panel is needed. */}
+                <section className="flex h-[480px] sm:h-[560px] lg:h-[620px] min-h-0 flex-col rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                  {/* Header: title + status on the left; job scope (only when there are searching jobs) and New Chat on the right */}
+                  <div className="flex flex-none flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5 dark:border-slate-800">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                        AI Assistant
+                      </h3>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        Active
+                      </span>
+                    </div>
+                    <div className="flex min-w-0 items-center gap-2">
+                      {(hiringEligibleJobs.length > 0 || hiringJobId) && (
                         <select
                           value={hiringJobId}
                           disabled={isHiringAgentSending || isHiringConversationLoading || isHiringJobsLoading || Boolean(hiringJobsError)}
                           onChange={(event) => handleHiringJobSelection(event.target.value)}
-                          aria-label="Select a searching job for candidate discovery"
-                          className="h-7 min-w-0 flex-1 max-w-full sm:max-w-[200px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2 text-[11px] font-semibold text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          aria-label="Discuss candidates for a searching job"
+                          className="h-8 min-w-0 max-w-[180px] sm:max-w-[220px] truncate rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
-                          <option value="">Draft a new job</option>
+                          <option value="">Candidates for a job…</option>
                           {hiringEligibleJobs.map((job) => (
                             <option key={job.id} value={job.id}>{job.title}</option>
                           ))}
@@ -2036,38 +2029,21 @@ export default function EmployerDashboard() {
                             </option>
                           )}
                         </select>
-                        <div className="relative flex min-w-0 flex-1 sm:flex-none items-center">
-                          <MapPin size={12} className="pointer-events-none absolute left-2 text-blue-600 dark:text-blue-400" />
-                          <select
-                            value={hiringSelectedJobSiteId}
-                            disabled={isHiringAgentSending || isHiringConversationLoading}
-                            onChange={(event) => {
-                              const siteId = event.target.value;
-                              setHiringSelectedJobSiteId(siteId);
-                              const site = jobSites.find((s) => s.id === siteId);
-                              if (site) {
-                                setSelectedJobSiteId(site.id);
-                                setSelectedJobSite(site);
-                                setManualJobState((prev) => ({
-                                  ...prev,
-                                  job_site_id: site.id,
-                                  job_site_name: site.name,
-                                }));
-                              }
-                            }}
-                            aria-label="Select Work Site"
-                            className="h-7 w-full sm:max-w-[180px] truncate rounded-lg border border-slate-200 bg-slate-50 pl-6 pr-5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
-                          >
-                            <option value="">Select work site</option>
-                            {jobSites.map((site) => (
-                              <option key={site.id} value={site.id}>{site.name}</option>
-                            ))}
-                          </select>
-                          <ChevronDown size={11} className="pointer-events-none absolute right-1.5 text-slate-400" />
-                        </div>
-                      </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={startNewHiringConversation}
+                        disabled={isHiringAgentSending || isHiringConversationLoading}
+                        className="btn-mono inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="Start new conversation"
+                      >
+                        <RotateCcw size={13} aria-hidden="true" />
+                        <span>New Chat</span>
+                      </button>
                     </div>
+                  </div>
 
+                  <div className="flex-none px-4 sm:px-5">
                     {hiringJobsError && (
                       <div role="alert" className="mt-2 flex-none rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">
                         <p>{hiringJobsError}</p>
@@ -2077,9 +2053,9 @@ export default function EmployerDashboard() {
                       </div>
                     )}
                     {isHiringJobsLoading && !hiringJobsError ? (
-                      <p className="mt-2 flex-none text-[11px] text-slate-500 dark:text-slate-400">Loading your searching jobs…</p>
+                      <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Loading your searching jobs…</p>
                     ) : hiringJobId ? (
-                      <div className="mt-2 flex-none rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
+                      <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="flex-1 min-w-0">
                             {hiringSelectedJobIsEligible
@@ -2090,20 +2066,13 @@ export default function EmployerDashboard() {
                             type="button"
                             onClick={() => void handleFindHiringCandidates()}
                             disabled={!hiringSelectedJobIsEligible || isHiringJobsLoading || Boolean(hiringJobsError) || isHiringAgentSending || isHiringConversationLoading}
-                            className="shrink-0 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            className="btn-mono shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Find candidates
                           </button>
                         </div>
                       </div>
-                    ) : (
-                      <p className="mt-2 flex-none text-[11px] text-slate-500 dark:text-slate-400">
-                        {hiringEligibleJobs.length
-                          ? "Select a searching job to discover eligible matches."
-                          : "No searching jobs yet. Create one first."}
-                      </p>
-                    )}
-
+                    ) : null}
                     {hiringConversationError && (
                       <div role="alert" className="mt-2 flex-none rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">
                         <p>{hiringConversationError}</p>
@@ -2117,177 +2086,401 @@ export default function EmployerDashboard() {
                         </button>
                       </div>
                     )}
+                  </div>
 
-                    {/* Messages Thread */}
-                    <div
-                      ref={hiringMessagesRef}
-                      className="my-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1 custom-scrollbar"
-                      aria-live="polite"
-                    >
-                      {hiringHistory.map((message, index) => (
-                        <div
-                          key={`${index}-${message.role}`}
-                          className={`flex ${message.role === "user" ? "justify-end" : "justify-start items-start gap-2.5"}`}
-                        >
-                          {message.role === "assistant" && (
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 mt-0.5">
-                              <Sparkles size={13} />
-                            </div>
-                          )}
+                  {/* Messages: full width scroll area, readable centred column */}
+                  <div
+                    ref={hiringMessagesRef}
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 custom-scrollbar"
+                    aria-live="polite"
+                  >
+                    <div className="mx-auto w-full max-w-4xl space-y-3">
+                        {hiringHistory.map((message, index) => (
                           <div
-                            className={`max-w-[85%] sm:max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
-                              message.role === "user"
-                                ? "rounded-br-xs bg-blue-600 text-white shadow-2xs"
-                                : "rounded-bl-xs border border-slate-200/90 bg-slate-50/90 text-slate-800 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200 shadow-2xs"
-                            }`}
+                            key={`${index}-${message.role}`}
+                            className={`flex ${message.role === "user" ? "justify-end" : "justify-start items-start gap-2.5"}`}
                           >
-                            {message.content}
+                            {message.role === "assistant" && (
+                              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 mt-0.5">
+                                <Sparkles size={13} />
+                              </div>
+                            )}
+                            <div
+                              className={`max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                                message.role === "user"
+                                  ? "rounded-br-xs bg-[#080808] text-white shadow-2xs"
+                                  : "rounded-bl-xs border border-slate-200/90 bg-slate-50/90 text-slate-800 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200 shadow-2xs"
+                              }`}
+                            >
+                              {message.content}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
 
-                      {hiringPendingAction && !isHiringAgentSending && (
-                        <div className="ml-9 flex flex-col gap-2 mt-1">
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Waiting for your approval to proceed:
-                          </p>
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => void handleApproveAction()}
-                              disabled={hiringSendInFlightRef.current || isHiringConversationLoading}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 transition cursor-pointer"
-                            >
-                              <CheckCircle2 size={13} /> Approve
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleCancelAction()}
-                              disabled={hiringSendInFlightRef.current || isHiringConversationLoading}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 transition dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 cursor-pointer"
-                            >
-                              <X size={13} /> Cancel
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {(() => {
-                        const last = hiringHistory[hiringHistory.length - 1];
-                        const isRetryable = !isHiringAgentSending
-                          && last?.role === "assistant"
-                          && hiringLastUserMessage
-                          && (last.content.includes("Please try again") || last.content.includes("try again later") || last.content.includes("Couldn't reach the AI Assistant"));
-                        return isRetryable ? (
-                          <div className="ml-9 mt-1">
-                            <button
-                              type="button"
-                              onClick={() => void handleSendHiringAgentMessage(hiringLastUserMessage)}
-                              disabled={hiringSendInFlightRef.current || isHiringConversationLoading}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 transition dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300 dark:hover:bg-blue-900/40 cursor-pointer"
-                            >
-                              <RotateCcw size={12} /> Try again
-                            </button>
-                          </div>
-                        ) : null;
-                      })()}
-
-                      {isHiringAgentSending && (
-                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-xl w-fit">
-                          <Loader2 size={14} className="animate-spin text-blue-600" />
-                          <span>AI is analyzing requirements...</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Chat Input Bar */}
-                    <div className="mt-auto flex-none border-t border-slate-100 pt-2 dark:border-slate-800">
-                      {/* Attached files preview */}
-                      {hiringAttachedFiles.length > 0 && (
-                        <div className="mb-2 flex flex-wrap gap-1.5">
-                          {hiringAttachedFiles.map((file, idx) => (
-                            <span
-                              key={`${file.name}-${idx}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                            >
-                              <Paperclip size={10} className="shrink-0" />
-                              <span className="max-w-[120px] truncate">{file.name}</span>
+                        {hiringPendingAction && !isHiringAgentSending && (
+                          <div className="ml-9 flex flex-col gap-2 mt-1">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Waiting for your approval to proceed:
+                            </p>
+                            <div className="flex gap-2">
                               <button
                                 type="button"
-                                onClick={() => removeHiringAttachedFile(idx)}
-                                className="ml-0.5 text-slate-400 hover:text-red-500 cursor-pointer"
-                                aria-label={`Remove ${file.name}`}
+                                onClick={() => void handleApproveAction()}
+                                disabled={hiringSendInFlightRef.current || isHiringConversationLoading}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 transition cursor-pointer"
                               >
-                                <X size={10} />
+                                <CheckCircle2 size={13} /> Approve
                               </button>
-                            </span>
-                          ))}
+                              <button
+                                type="button"
+                                onClick={() => void handleCancelAction()}
+                                disabled={hiringSendInFlightRef.current || isHiringConversationLoading}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 transition dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/30 cursor-pointer"
+                              >
+                                <X size={13} /> Cancel
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {(() => {
+                          const last = hiringHistory[hiringHistory.length - 1];
+                          const isRetryable = !isHiringAgentSending
+                            && last?.role === "assistant"
+                            && hiringLastUserMessage
+                            && (last.content.includes("Please try again") || last.content.includes("try again later") || last.content.includes("Couldn't reach the AI Assistant"));
+                          return isRetryable ? (
+                            <div className="ml-9 mt-1">
+                              <button
+                                type="button"
+                                onClick={() => void handleSendHiringAgentMessage(hiringLastUserMessage)}
+                                disabled={hiringSendInFlightRef.current || isHiringConversationLoading}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 transition dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300 dark:hover:bg-blue-900/40 cursor-pointer"
+                              >
+                                <RotateCcw size={12} /> Try again
+                              </button>
+                            </div>
+                          ) : null;
+                        })()}
+
+                        {isHiringAgentSending && (
+                          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-xl w-fit">
+                            <Loader2 size={14} className="animate-spin text-blue-600" />
+                            <span>AI is analyzing requirements...</span>
+                          </div>
+                        )}
+
+                      {/* Review & confirm step (replaces the former Job Draft Preview panel) */}
+                      {(hiringConfirmationToken || hiringCreatedJobId) && !hiringJobId && (
+                        <div className="ml-0 sm:ml-9 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-700 dark:bg-slate-900">
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                            {hiringCreatedJobId ? "Job created" : "Review job details"}
+                          </h4>
+                          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4 sm:text-sm">
+                            {[
+                              ["Job title", hiringJobDraft.title],
+                              ["Workers needed", hiringJobDraft.headcount_required != null ? `${hiringJobDraft.headcount_required} workers` : null],
+                              ["Daily wage", hiringJobDraft.max_daily_salary != null ? `₹${hiringJobDraft.max_daily_salary} / day` : null],
+                              ["Work duration", hiringJobDraft.work_duration_days != null ? `${hiringJobDraft.work_duration_days} days` : null],
+                              ["Daily working hours", hiringJobDraft.work_timing],
+                              ["Minimum experience", hiringJobDraft.min_experience != null ? (hiringJobDraft.min_experience === 0 ? "Fresher (0 yrs)" : `${hiringJobDraft.min_experience} yrs`) : null],
+                              ["Work site", hiringJobSiteName || jobSites.find((site) => site.id === hiringSelectedJobSiteId)?.name],
+                              ["Required skills", hiringJobDraft.required_skills && hiringJobDraft.required_skills.length > 0 ? hiringJobDraft.required_skills.join(", ") : null],
+                            ].map(([label, value]) => (
+                              <div key={label as string} className="min-w-0">
+                                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</dt>
+                                <dd className={`truncate ${value ? "font-semibold text-slate-900 dark:text-white" : "italic text-slate-400"}`}>{value || "Not specified"}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
+                            {hiringCreatedJobId ? (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                <CheckCircle2 size={15} aria-hidden="true" /> Job successfully created! (ID: {hiringCreatedJobId})
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => void handleConfirmHiringJob()}
+                                disabled={isJobSaving || isHiringAgentSending || isHiringConversationLoading}
+                                className="btn-mono inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                              >
+                                {isJobSaving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                                Confirm &amp; Create Job
+                              </button>
+                            )}
+                            {!hiringCreatedJobId && (
+                              <button
+                                type="button"
+                                onClick={handleEditExtractedDataInManualForm}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                              >
+                                Edit in Manual Form <ArrowRight size={14} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
 
+                      {/* Candidate Matches Section (if any retrieved) */}
+                      {hiringCandidateStatus !== "NOT_RETRIEVED" && (
+                        <section className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                          <div className="flex items-center justify-between gap-3">
+                            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                              {hiringSelectedJobIsEligible
+                                ? "Eligible matches returned by the backend"
+                                : "Previously retrieved matches — job no longer searching"}
+                            </h3>
+                            {hiringCandidateStatus === "FOUND" && (
+                              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                Matches found
+                              </span>
+                            )}
+                          </div>
+                          {hiringCandidateRetrievedAt && (
+                            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                              Updated {new Date(hiringCandidateRetrievedAt).toLocaleTimeString()}
+                            </p>
+                          )}
+                          {hiringCandidateStatus === "NO_MATCHES" && (
+                            <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                              No matching workers were found for this job yet.
+                            </p>
+                          )}
+                          {hiringCandidateStatus === "FAILED" && (
+                            <p className="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">
+                              Couldn't retrieve worker matches. Please try again.
+                            </p>
+                          )}
+                          {hiringCandidateNote && (
+                            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{hiringCandidateNote}</p>
+                          )}
+                          {hiringCandidates.length > 0 && (
+                            <div className="mt-3 space-y-2.5">
+                              {hiringCandidates.map((candidate) => (
+                                <article key={candidate.candidate_ref} className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 shadow-2xs">
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{candidate.name || candidate.candidate_ref}</h4>
+                                      <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                                        {candidate.trade || "Trade unavailable"} · {candidate.experience_years == null ? "Experience unavailable" : `${candidate.experience_years} yrs exp`}
+                                      </p>
+                                    </div>
+                                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                      {candidate.availability_status || "Availability unavailable"}
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                    {candidate.expected_daily_wage != null && (
+                                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800 font-medium">
+                                        ₹{candidate.expected_daily_wage}/day
+                                      </span>
+                                    )}
+                                    {candidate.projected_distance_m != null && (
+                                      <span className="flex items-center gap-1">
+                                        <MapPin size={11} />
+                                        Projected: {(candidate.projected_distance_m / 1000).toFixed(1)} km
+                                      </span>
+                                    )}
+                                  </div>
+                                  {candidate.skills.length > 0 && (
+                                    <div className="mt-2 flex flex-wrap gap-1">
+                                      {candidate.skills.map((skill) => (
+                                        <span key={skill} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                          {skill}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                  {candidate.verified_evidence.length > 0 && (
+                                    <div className="mt-2 text-[11px] text-slate-600 dark:text-slate-300">
+                                      <p className="font-semibold">Match evidence returned by the backend</p>
+                                      <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                                        {candidate.verified_evidence.map((evidence) => <li key={evidence}>{evidence}</li>)}
+                                      </ul>
+                                    </div>
+                                  )}
+                                  {candidate.unavailable_fields.length > 0 && (
+                                    <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                      Not available: {candidate.unavailable_fields.join(", ")}
+                                    </p>
+                                  )}
+                                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    {!candidate.worker_profile_id ? (
+                                      <span className="text-xs text-slate-500">Refresh candidate discovery to enable decisions for this saved result.</span>
+                                    ) : hiringCandidateDecisionStatuses[candidate.worker_profile_id] === "ACCEPTED" ? (
+                                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Selected for this job</span>
+                                    ) : hiringCandidateDecisionStatuses[candidate.worker_profile_id] === "REJECTED" ? (
+                                      <span className="text-xs font-semibold text-slate-500">Declined for this job</span>
+                                    ) : (
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={!hiringSelectedJobIsEligible || isHiringCandidateDecisionStatusLoading || hiringCandidateDecisionWorkerId !== null}
+                                          onClick={() => void handleHiringCandidateDecision(candidate, "accept")}
+                                          className="btn-mono rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                          {hiringCandidateDecisionWorkerId === candidate.worker_profile_id ? "Updating…" : "Select worker"}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={!hiringSelectedJobIsEligible || isHiringCandidateDecisionStatusLoading || hiringCandidateDecisionWorkerId !== null}
+                                          onClick={() => void handleHiringCandidateDecision(candidate, "reject")}
+                                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200"
+                                        >
+                                          Decline
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </article>
+                              ))}
+                            </div>
+                          )}
+                          {hiringCandidateDecisionError && (
+                            <p className="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-200" role="alert">
+                              {hiringCandidateDecisionError}
+                            </p>
+                          )}
+                        </section>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Composer: work site + connectors on the left, then attach, message, voice and send */}
+                  <div className="flex-none border-t border-slate-100 px-3 py-3 sm:px-5 dark:border-slate-800">
+                    <div className="mx-auto w-full max-w-5xl">
+                      {!hiringJobId && !hiringConfirmationToken && !hiringCreatedJobId && hiringDraftDetailCount > 0 && (
+                        <p className="mb-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
+                          <span>Draft in progress · {hiringDraftDetailCount}/8 details</span>
+                          <button type="button" onClick={handleEditExtractedDataInManualForm} className="font-semibold text-slate-900 underline-offset-2 hover:underline dark:text-white cursor-pointer">
+                            Continue in Manual Form →
+                          </button>
+                        </p>
+                      )}
+                          {hiringAttachedFiles.length > 0 && (
+                            <div className="mb-2 flex flex-wrap gap-1.5">
+                              {hiringAttachedFiles.map((file, idx) => (
+                                <span
+                                  key={`${file.name}-${idx}`}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                >
+                                  <Paperclip size={10} className="shrink-0" />
+                                  <span className="max-w-[120px] truncate">{file.name}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => removeHiringAttachedFile(idx)}
+                                    className="ml-0.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                                    aria-label={`Remove ${file.name}`}
+                                  >
+                                    <X size={10} />
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                       <form
-                        className="flex items-center gap-2"
+                        className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-2 transition focus-within:border-slate-400 xl:flex-row xl:items-center dark:border-slate-700 dark:bg-slate-800/70"
                         onSubmit={(event) => {
                           event.preventDefault();
                           void handleSendHiringAgentMessage();
                           setHiringAttachedFiles([]);
                         }}
                       >
-                        <div className="relative flex flex-1 items-center rounded-full border border-slate-200 bg-slate-50/90 p-1 shadow-2xs transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800/80">
-                          {/* File upload button — a native <label> wrapping the input so the
-                              picker's change event always reaches React (a hidden input triggered
-                              by ref.click() can silently drop it in some browsers/webviews). */}
-                          <label
-                            onClick={() => { fileDialogOpenRef.current = true; }}
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 ${
-                              isHiringAgentSending || isHiringConversationLoading
-                                ? "opacity-40 cursor-not-allowed pointer-events-none"
-                                : "cursor-pointer"
-                            }`}
-                            title="Attach files (PDF, images, videos, documents)"
-                            aria-label="Attach files"
-                          >
-                            <input
-                              ref={hiringFileInputRef}
-                              type="file"
-                              multiple
-                              accept={HIRING_ACCEPTED_FILE_TYPES}
-                              onChange={handleHiringFileSelect}
+                        <div className="flex min-w-0 shrink-0 items-center gap-2">
+                          <div className="relative flex min-w-0 items-center">
+                            <MapPin size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 text-white" />
+                            <select
+                              value={hiringSelectedJobSiteId}
                               disabled={isHiringAgentSending || isHiringConversationLoading}
-                              className="sr-only"
-                            />
-                            <Paperclip size={15} />
-                          </label>
+                              onChange={(event) => {
+                                const siteId = event.target.value;
+                                setHiringSelectedJobSiteId(siteId);
+                                const site = jobSites.find((s) => s.id === siteId);
+                                if (site) {
+                                  setSelectedJobSiteId(site.id);
+                                  setSelectedJobSite(site);
+                                  setManualJobState((prev) => ({
+                                    ...prev,
+                                    job_site_id: site.id,
+                                    job_site_name: site.name,
+                                  }));
+                                }
+                              }}
+                              aria-label="Select Work Site"
+                              className="btn-mono h-9 w-[150px] sm:w-[170px] appearance-none truncate rounded-xl border pl-8 pr-7 text-[13px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:opacity-50 cursor-pointer"
+                            >
+                              <option value="">Select worksite</option>
+                              {jobSites.map((site) => (
+                                <option key={site.id} value={site.id}>{site.name}</option>
+                              ))}
+                            </select>
+                            <ChevronDown size={13} aria-hidden="true" className="pointer-events-none absolute right-2.5 text-white" />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => router.push("/employer/connectors")}
+                            className="btn-mono inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition active:scale-95 cursor-pointer"
+                            title="Manage AI connectors"
+                          >
+                            <Plug size={14} aria-hidden="true" />
+                            <span>Connectors</span>
+                          </button>
+                        </div>
+
+                        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl bg-white px-1 dark:bg-slate-900">
+                            <label
+                              onClick={() => { fileDialogOpenRef.current = true; }}
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 ${
+                                isHiringAgentSending || isHiringConversationLoading
+                                  ? "opacity-40 cursor-not-allowed pointer-events-none"
+                                  : "cursor-pointer"
+                              }`}
+                              title="Attach files (PDF, images, videos, documents)"
+                              aria-label="Attach files"
+                            >
+                              <input
+                                ref={hiringFileInputRef}
+                                type="file"
+                                multiple
+                                accept={HIRING_ACCEPTED_FILE_TYPES}
+                                onChange={handleHiringFileSelect}
+                                disabled={isHiringAgentSending || isHiringConversationLoading}
+                                className="sr-only"
+                              />
+                              <Paperclip size={15} />
+                            </label>
 
                           <input
                             value={hiringAgentInput}
                             disabled={isHiringAgentSending || isHiringConversationLoading}
                             onChange={(event) => setHiringAgentInput(event.target.value)}
                             placeholder="Describe a job, workers needed, wage, or timing..."
-                            className="w-full bg-transparent px-2 py-1.5 text-xs sm:text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                            aria-label="Message the AI Assistant"
+                            className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
                           />
 
-                          {/* Voice input button */}
-                          <button
-                            type="button"
-                            onClick={toggleVoiceRecording}
-                            disabled={isHiringAgentSending || isHiringConversationLoading}
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition cursor-pointer disabled:opacity-40 ${
-                              isVoiceRecording
-                                ? "bg-red-100 text-red-600 animate-pulse dark:bg-red-950/40 dark:text-red-400"
-                                : "text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-950/40"
-                            }`}
-                            title={isVoiceRecording ? "Stop recording" : "Voice input"}
-                            aria-label={isVoiceRecording ? "Stop voice recording" : "Start voice input"}
-                          >
-                            {isVoiceRecording ? <MicOff size={15} /> : <Mic size={15} />}
-                          </button>
+                            {/* Voice input button */}
+                            <button
+                              type="button"
+                              onClick={toggleVoiceRecording}
+                              disabled={isHiringAgentSending || isHiringConversationLoading}
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition cursor-pointer disabled:opacity-40 ${
+                                isVoiceRecording
+                                  ? "bg-red-100 text-red-600 animate-pulse dark:bg-red-950/40 dark:text-red-400"
+                                  : "text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-950/40"
+                              }`}
+                              title={isVoiceRecording ? "Stop recording" : "Voice input"}
+                              aria-label={isVoiceRecording ? "Stop voice recording" : "Start voice input"}
+                            >
+                              {isVoiceRecording ? <MicOff size={15} /> : <Mic size={15} />}
+                            </button>
 
                           {/* Send button */}
                           <button
                             type="submit"
                             disabled={isHiringAgentSending || isHiringConversationLoading || (!hiringAgentInput.trim() && hiringAttachedFiles.length === 0)}
-                            className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                            className="btn-mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                             aria-label="Send message to AI Assistant"
                           >
                             {isHiringAgentSending ? <Loader2 size={15} className="animate-spin" /> : <ArrowRight size={15} />}
@@ -2295,291 +2488,8 @@ export default function EmployerDashboard() {
                         </div>
                       </form>
                     </div>
-                  </section>
-
-                  {/* Right Column: Live Job Draft Preview & Candidate Matches */}
-                  <aside className="flex h-[380px] sm:h-[440px] lg:h-[600px] min-h-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
-                    <div className="flex flex-none items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                          <Briefcase size={16} />
-                        </div>
-                        <div>
-                          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Job Draft Preview</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Live extracted requirements</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {hiringCreatedJobId ? (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
-                            Created ✓
-                          </span>
-                        ) : hiringConfirmationToken && !hiringJobId ? (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 animate-pulse">
-                            Ready to confirm ✨
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                            {[
-                              Boolean(hiringJobDraft.title),
-                              hiringJobDraft.headcount_required != null,
-                              hiringJobDraft.max_daily_salary != null,
-                              hiringJobDraft.work_duration_days != null,
-                              Boolean(hiringJobDraft.work_timing),
-                              hiringJobDraft.min_experience != null,
-                              Boolean(hiringJobSiteName || hiringSelectedJobSiteId),
-                              hiringJobDraft.required_skills && hiringJobDraft.required_skills.length > 0,
-                            ].filter(Boolean).length}/8 details
-                          </span>
-                        )}
-
-                        {/* Mobile toggle button */}
-                        <button
-                          type="button"
-                          onClick={() => setIsDraftExpandedMobile((prev) => !prev)}
-                          className="lg:hidden p-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 cursor-pointer"
-                          aria-label="Toggle details summary"
-                        >
-                          {isDraftExpandedMobile ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Detail Rows (Scrollable if needed) */}
-                    <div className={`my-2 flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 ${isDraftExpandedMobile ? "block" : "hidden lg:block"}`}>
-                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {[
-                          {
-                            label: "Job title",
-                            value: hiringJobDraft.title,
-                            fallback: "Not specified yet",
-                            icon: Briefcase,
-                          },
-                          {
-                            label: "Workers needed",
-                            value: hiringJobDraft.headcount_required != null ? `${hiringJobDraft.headcount_required} workers` : null,
-                            fallback: "Not specified yet",
-                            icon: Users,
-                          },
-                          {
-                            label: "Daily wage",
-                            value: hiringJobDraft.max_daily_salary != null ? `₹${hiringJobDraft.max_daily_salary} / day` : null,
-                            fallback: "Not specified yet",
-                            icon: null,
-                            isRupee: true,
-                          },
-                          {
-                            label: "Work duration",
-                            value: hiringJobDraft.work_duration_days != null ? `${hiringJobDraft.work_duration_days} days` : null,
-                            fallback: "Not specified yet",
-                            icon: Calendar,
-                          },
-                          {
-                            label: "Daily working hours",
-                            value: hiringJobDraft.work_timing,
-                            fallback: "Not specified yet",
-                            icon: Clock,
-                          },
-                          {
-                            label: "Minimum experience",
-                            value: hiringJobDraft.min_experience != null ? (hiringJobDraft.min_experience === 0 ? "Fresher (0 yrs)" : `${hiringJobDraft.min_experience} yrs`) : null,
-                            fallback: "Not specified yet",
-                            icon: Award,
-                          },
-                          {
-                            label: "Work site",
-                            value: hiringJobSiteName || jobSites.find((site) => site.id === hiringSelectedJobSiteId)?.name,
-                            fallback: "Select a work site",
-                            icon: MapPin,
-                          },
-                        ].map((item) => (
-                          <div key={item.label} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.8fr)] items-center gap-3 py-2">
-                            <span className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
-                              {item.icon && <item.icon size={15} className="shrink-0 text-slate-400" />}
-                              {item.isRupee && <span className="font-bold text-slate-500 text-sm shrink-0">₹</span>}
-                              <span className="truncate">{item.label}</span>
-                            </span>
-                            <span className={`text-right text-xs sm:text-sm truncate ${item.value ? "text-slate-900 dark:text-white font-bold" : "text-slate-400 italic font-normal"}`}>
-                              {item.value || item.fallback}
-                            </span>
-                          </div>
-                        ))}
-
-                        {/* Required skills */}
-                        <div className="py-2.5">
-                          <span className="block text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Required skills</span>
-                          {hiringJobDraft.required_skills && hiringJobDraft.required_skills.length > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              {hiringJobDraft.required_skills.map((skill) => (
-                                <span
-                                  key={skill}
-                                  className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
-                                >
-                                  {skill}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-xs sm:text-sm text-slate-400 italic font-normal">Not specified yet</span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Actions pinned at bottom */}
-                    <div className="flex-none pt-3 space-y-2 border-t border-slate-100 dark:border-slate-800">
-                      {hiringCreatedJobId ? (
-                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 text-xs text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200 flex items-center gap-2">
-                          <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                          <span>Job successfully created! (ID: {hiringCreatedJobId})</span>
-                        </div>
-                      ) : hiringConfirmationToken ? (
-                        <button
-                          type="button"
-                          onClick={() => void handleConfirmHiringJob()}
-                          disabled={isJobSaving || isHiringAgentSending || isHiringConversationLoading}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                        >
-                          {isJobSaving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
-                          Confirm &amp; Create Job
-                        </button>
-                      ) : null}
-
-                      <button
-                        type="button"
-                        onClick={handleEditExtractedDataInManualForm}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                      >
-                        <span>Edit Details in Manual Form</span>
-                        <ArrowRight size={14} />
-                      </button>
-                    </div>
-
-                    {/* Candidate Matches Section (if any retrieved) */}
-                    {hiringCandidateStatus !== "NOT_RETRIEVED" && (
-                      <section className="mt-5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
-                        <div className="flex items-center justify-between gap-3">
-                          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                            {hiringSelectedJobIsEligible
-                              ? "Eligible matches returned by the backend"
-                              : "Previously retrieved matches — job no longer searching"}
-                          </h3>
-                          {hiringCandidateStatus === "FOUND" && (
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                              Matches found
-                            </span>
-                          )}
-                        </div>
-                        {hiringCandidateRetrievedAt && (
-                          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            Updated {new Date(hiringCandidateRetrievedAt).toLocaleTimeString()}
-                          </p>
-                        )}
-                        {hiringCandidateStatus === "NO_MATCHES" && (
-                          <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                            No matching workers were found for this job yet.
-                          </p>
-                        )}
-                        {hiringCandidateStatus === "FAILED" && (
-                          <p className="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-200">
-                            Couldn't retrieve worker matches. Please try again.
-                          </p>
-                        )}
-                        {hiringCandidateNote && (
-                          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{hiringCandidateNote}</p>
-                        )}
-                        {hiringCandidates.length > 0 && (
-                          <div className="mt-3 space-y-2.5">
-                            {hiringCandidates.map((candidate) => (
-                              <article key={candidate.candidate_ref} className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 shadow-2xs">
-                                <div className="flex items-start justify-between gap-3">
-                                  <div>
-                                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{candidate.name || candidate.candidate_ref}</h4>
-                                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                                      {candidate.trade || "Trade unavailable"} · {candidate.experience_years == null ? "Experience unavailable" : `${candidate.experience_years} yrs exp`}
-                                    </p>
-                                  </div>
-                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                    {candidate.availability_status || "Availability unavailable"}
-                                  </span>
-                                </div>
-                                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                                  {candidate.expected_daily_wage != null && (
-                                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800 font-medium">
-                                      ₹{candidate.expected_daily_wage}/day
-                                    </span>
-                                  )}
-                                  {candidate.projected_distance_m != null && (
-                                    <span className="flex items-center gap-1">
-                                      <MapPin size={11} />
-                                      Projected: {(candidate.projected_distance_m / 1000).toFixed(1)} km
-                                    </span>
-                                  )}
-                                </div>
-                                {candidate.skills.length > 0 && (
-                                  <div className="mt-2 flex flex-wrap gap-1">
-                                    {candidate.skills.map((skill) => (
-                                      <span key={skill} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                        {skill}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                                {candidate.verified_evidence.length > 0 && (
-                                  <div className="mt-2 text-[11px] text-slate-600 dark:text-slate-300">
-                                    <p className="font-semibold">Match evidence returned by the backend</p>
-                                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                                      {candidate.verified_evidence.map((evidence) => <li key={evidence}>{evidence}</li>)}
-                                    </ul>
-                                  </div>
-                                )}
-                                {candidate.unavailable_fields.length > 0 && (
-                                  <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                                    Not available: {candidate.unavailable_fields.join(", ")}
-                                  </p>
-                                )}
-                                <div className="mt-3 flex flex-wrap items-center gap-2">
-                                  {!candidate.worker_profile_id ? (
-                                    <span className="text-xs text-slate-500">Refresh candidate discovery to enable decisions for this saved result.</span>
-                                  ) : hiringCandidateDecisionStatuses[candidate.worker_profile_id] === "ACCEPTED" ? (
-                                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Selected for this job</span>
-                                  ) : hiringCandidateDecisionStatuses[candidate.worker_profile_id] === "REJECTED" ? (
-                                    <span className="text-xs font-semibold text-slate-500">Declined for this job</span>
-                                  ) : (
-                                    <>
-                                      <button
-                                        type="button"
-                                        disabled={!hiringSelectedJobIsEligible || isHiringCandidateDecisionStatusLoading || hiringCandidateDecisionWorkerId !== null}
-                                        onClick={() => void handleHiringCandidateDecision(candidate, "accept")}
-                                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-                                      >
-                                        {hiringCandidateDecisionWorkerId === candidate.worker_profile_id ? "Updating…" : "Select worker"}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        disabled={!hiringSelectedJobIsEligible || isHiringCandidateDecisionStatusLoading || hiringCandidateDecisionWorkerId !== null}
-                                        onClick={() => void handleHiringCandidateDecision(candidate, "reject")}
-                                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200"
-                                      >
-                                        Decline
-                                      </button>
-                                    </>
-                                  )}
-                                </div>
-                              </article>
-                            ))}
-                          </div>
-                        )}
-                        {hiringCandidateDecisionError && (
-                          <p className="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-200" role="alert">
-                            {hiringCandidateDecisionError}
-                          </p>
-                        )}
-                      </section>
-                    )}
-                  </aside>
-                </div>
+                  </div>
+                </section>
               </div>
 
               {/* Manual Form tab */}

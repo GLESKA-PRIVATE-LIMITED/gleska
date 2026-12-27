@@ -28,6 +28,9 @@ import {
   Lock,
   Edit3,
   Trash2,
+  Coins,
+  HelpCircle,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import AccountManagementShell, { formatEmployerType } from "@/components/AccountManagementShell";
@@ -461,6 +464,33 @@ export default function CompanyProfilePage() {
     </div>
   );
 
+  // Account management entry points (moved here from the dashboard sidebar; same routes).
+  const accountLinks = [
+    { href: "/employer/subscription", label: "Subscription", icon: CreditCard },
+    { href: "/employer/billing", label: "AI Credits", icon: Coins },
+    { href: "/employer/security", label: "Security & Settings", icon: ShieldCheck },
+    { href: "/employer/help", label: "Help", icon: HelpCircle },
+  ];
+  const accountManagementCard = (
+    <nav aria-label="Account management" className="rounded-2xl border border-slate-200 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <h3 className="px-3 pt-3 pb-2 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Account</h3>
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {accountLinks.map(({ href, label, icon: Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#111318] transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <Icon size={17} aria-hidden="true" className="shrink-0 text-slate-500 dark:text-slate-400" />
+              <span className="flex-1">{label}</span>
+              <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-slate-400" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+
   return (
     <AccountManagementShell
       kind="employer"
@@ -549,8 +579,9 @@ export default function CompanyProfilePage() {
         </div>
 
         {/* Mobile Profile Summary: Visible at top after header */}
-        <div className="lg:hidden">
+        <div className="space-y-4 lg:hidden">
           {accountSummaryCard}
+          {accountManagementCard}
         </div>
 
         {/* Two-Column Grid Layout matching Worker Profile structure */}
@@ -1011,8 +1042,9 @@ export default function CompanyProfilePage() {
           {/* Right Column (Span 1): Account Overview + Informational/Safety Card */}
           <div className="space-y-6 lg:sticky lg:top-6">
             {/* Desktop Account Summary */}
-            <div className="hidden lg:block">
+            <div className="hidden space-y-6 lg:block">
               {accountSummaryCard}
+              {accountManagementCard}
             </div>
 
             {/* Informational / Safety Card with Employer Blue/Indigo Identity */}

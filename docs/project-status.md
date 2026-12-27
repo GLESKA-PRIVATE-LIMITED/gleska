@@ -100,7 +100,14 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   SEARCHING/FILLED jobs) / Available Matches, no icons or price line. Employer sidebar
   (`AccountManagementShell`, kind="employer" only): Home first, GOLESKA wordmark
   (`components/brand/GoleskaWordmark`, shared with the navbar), company block opens a Profile/Logout
-  menu. Worker sidebar unchanged; mobile app not yet updated to match.
+  menu. Employer sidebar = Home, Dashboard, Post a Job & Sites, Workers, Attendance; Subscription,
+  AI Credits, Security & Settings and Help are an "Account" card on /employer/company-profile.
+  Create Job: centred AI Assistant / Manual Form control; the AI Assistant is one full-width chat
+  (no Job Draft Preview panel — review + Confirm & Create Job appear in the conversation; candidate
+  matches render below the messages; "Candidates for a job…" picker replaces "Draft a new job";
+  worksite + Connectors sit in the composer). Summary cards stay 3-up and compact on phones;
+  subscription status is green (active/trial), red (payment required) or neutral.
+  Worker sidebar unchanged; mobile app not yet updated to match.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,
   versionCode 4 / 1.0.3. Not yet built as AAB or published.
