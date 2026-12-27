@@ -3,7 +3,9 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.schemas.job import MAX_DAILY_SALARY, daily_wage_equivalent
 
 
 class HiringAgentJobDraft(BaseModel):
@@ -17,6 +19,34 @@ class HiringAgentJobDraft(BaseModel):
     work_timing: str | None = Field(default=None, max_length=120)
     trade_id: str | None = Field(default=None, max_length=120)
     required_skills: list[str] = Field(default_factory=list, max_length=50)
+    # Wage as the employer stated it (per day / week / month / year / custom days). When present,
+    # max_daily_salary is derived from it here, so the model never has to do the conversion.
+    wage_amount: float | None = Field(default=None, gt=0, le=100_000_000)
+    wage_period: Literal["DAY", "WEEK", "MONTH", "YEAR", "CUSTOM"] | None = None
+    wage_period_days: int | None = Field(default=None, ge=1, le=366)
+
+    @model_validator(mode="after")
+    def derive_daily_wage(self) -> "HiringAgentJobDraft":
+        from decimal import Decimal
+
+        if self.wage_period is None and self.wage_amount is None:
+            return self
+        if self.wage_amount is None:
+            # A period without an amount is incomplete; keep it so the assistant can ask.
+            return self
+        period = self.wage_period or "DAY"
+        if period == "CUSTOM" and not self.wage_period_days:
+            return self  # waiting for the number of days
+        if period != "CUSTOM":
+            self.wage_period_days = None
+        try:
+            daily = daily_wage_equivalent(Decimal(str(self.wage_amount)), period, self.wage_period_days)
+        except ValueError:
+            return self
+        if 0 < daily <= MAX_DAILY_SALARY:
+            self.wage_period = period
+            self.max_daily_salary = float(daily)
+        return self
 
     @field_validator("title", "work_timing", "trade_id")
     @classmethod

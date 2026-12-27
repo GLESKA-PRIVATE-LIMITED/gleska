@@ -125,6 +125,12 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   message · mic · send. Wages stay per-day until the wage-period backend change is approved.
   Sidebar "Workers" is labelled "Employee History" (route /employer/workers); Attendance opens
   with Present/Late/Absent cards, "Search Employees", Mark attendance beside Filter.
+  Employer-facing wording on the Hiring dashboard, Manual Form, AI Assistant, Employee History and
+  Attendance says "employees" (internal names unchanged). Wage periods: migration 116 adds
+  jobs.wage_amount / wage_period / wage_period_days; the API derives max_daily_salary (matching)
+  as amount ÷ 1 / 6 / 26 / 312 working days or ÷ custom days (`schemas/job.py`); the Hiring AI draft
+  carries the same fields. Migration 116: tested locally; NOT yet applied to production (awaiting
+  backup confirmation).
   Worker sidebar unchanged; mobile app not yet updated to match.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,

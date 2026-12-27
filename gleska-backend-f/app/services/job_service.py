@@ -88,6 +88,9 @@ class JobService:
             required_skills=row.get("required_skills") or [],
             work_duration_days=row.get("work_duration_days"),
             work_timing=row.get("work_timing"),
+            wage_amount=row.get("wage_amount"),
+            wage_period=row.get("wage_period"),
+            wage_period_days=row.get("wage_period_days"),
             status=row["status"],
             created_at=row["created_at"],
             updated_at=row.get("updated_at"),
@@ -174,6 +177,7 @@ class JobService:
                         "required_skills": request.required_skills or [],
                         "work_duration_days": request.work_duration_days,
                         "work_timing": request.work_timing,
+                        **cls._wage_columns(request),
                         "status": "SEARCHING",
                     }
                     direct_res = supabase.table("jobs").insert(insert_data).execute()
@@ -194,11 +198,45 @@ class JobService:
         job = response.data[0] if isinstance(response.data, list) and response.data else response.data
         if not job:
             raise RuntimeError("JOB_CREATE_FAILED")
+        job = cls._store_wage_period(job, employer["id"], request)
         try:
             MatchingService.create_matches(str(job["id"]))
         except MatchingError:
             logger.exception("Matching failed after job creation: job_id=%s", job["id"])
         return cls._to_response(job)
+
+    @staticmethod
+    def _wage_columns(request: JobCreate) -> dict[str, Any]:
+        """Wage as entered (migration 116); empty for legacy daily-only requests."""
+        if request.wage_period is None:
+            return {}
+        return {
+            "wage_amount": float(request.wage_amount) if request.wage_amount is not None else None,
+            "wage_period": request.wage_period,
+            "wage_period_days": request.wage_period_days if request.wage_period == "CUSTOM" else None,
+        }
+
+    @classmethod
+    def _store_wage_period(cls, job: dict[str, Any], employer_id: Any, request: JobCreate) -> dict[str, Any]:
+        """The creation RPC is unchanged (old callers keep working); record the entered wage on the
+        new row. max_daily_salary already holds the per-day equivalent used by matching."""
+        columns = cls._wage_columns(request)
+        if not columns:
+            return job
+        try:
+            updated = (
+                supabase.table("jobs")
+                .update(columns)
+                .eq("id", str(job["id"]))
+                .eq("employer_id", str(employer_id))
+                .execute()
+            )
+            if updated.data:
+                return updated.data[0] if isinstance(updated.data, list) else updated.data
+        except Exception:
+            # Matching still works from max_daily_salary; keep the job but record the failure.
+            logger.exception("Storing wage period failed: job_id=%s", job.get("id"))
+        return job
 
     @classmethod
     def list_for_user(cls, user: UserResponse) -> list[JobResponse]:

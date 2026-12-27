@@ -306,6 +306,12 @@ class HiringAgentService:
             work_timing=draft.work_timing,
             trade_id=draft.trade_id,
             required_skills=draft.required_skills,
+            # Wage as stated (migration 116). JobCreate re-derives max_daily_salary from it.
+            **(
+                {"wage_amount": draft.wage_amount, "wage_period": draft.wage_period, "wage_period_days": draft.wage_period_days}
+                if draft.wage_amount is not None and draft.wage_period is not None
+                else {}
+            ),
         )
 
     @staticmethod

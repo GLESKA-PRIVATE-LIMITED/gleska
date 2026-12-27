@@ -41,16 +41,16 @@ import HiringRecentChats from "@/components/hiring/HiringRecentChats";
 import { hiringAgentApi, type HiringConversationSummary } from "@/lib/hiring-agent-api";
 
 const JOB_FORM_COPY = {
-  titleRequired: "Worker Type is required.", titleTooLong: "Worker Type cannot exceed 120 characters.",
-  workersRequired: "Workers Needed is required.", workersMin: "Workers Needed must be at least 1.", workersMax: "Workers Needed cannot exceed 1,000.",
-  wageRequired: "Daily Wage is required.", wageValid: "Please enter a valid daily wage.",
+  titleRequired: "Employee Type is required.", titleTooLong: "Employee Type cannot exceed 120 characters.",
+  workersRequired: "Employees Needed is required.", workersMin: "Employees Needed must be at least 1.", workersMax: "Employees Needed cannot exceed 1,000.",
+  wageRequired: "Wages are required.", wageValid: "Please enter a valid wage amount.", wageDaysRequired: "Enter the number of days the wage covers (1–366).",
   durationRequired: "Work Duration is required.", durationRange: "Work duration must be between 1 and 365 days.",
   timingRequired: "Daily Timing is required.",
   experienceRequiredErr: "Min Experience is required.", experienceRange: "Minimum experience must be 0 (no experience) or at least 1 year.",
   siteRequired: "Work Site is required.", skillAlreadyAdded: "Skill already added.",
-  createJobTitle: "Find Workers", ready: "Ready to search", incomplete: "Incomplete",
-  jobDetailsTitle: "Worker Requirements", role: "Worker Type", rolePlaceholder: "e.g. Electrician, CNC Operator, Welder, Helper",
-  workers: "Workers Needed", workersPlaceholder: "Number of workers",
+  createJobTitle: "Find Employees", ready: "Ready to search", incomplete: "Incomplete",
+  jobDetailsTitle: "Employee Requirements", role: "Employee Type", rolePlaceholder: "e.g. Electrician, CNC Operator, Welder, Helper",
+  workers: "Employees Needed", workersPlaceholder: "Number of employees needed",
   wage: "Wages", wagePlaceholder: "Amount", perDay: "/ day",
   workDetailsTitle: "Work Details", duration: "Work Duration", durationPlaceholder: "Duration",
   unitDays: "Days", unitMonths: "Months", unitYears: "Years",
@@ -59,7 +59,7 @@ const JOB_FORM_COPY = {
   site: "Work Site", notSelected: "Not selected", selectSite: "Select site", changeSite: "Change site",
   skills: "Required Skills", optional: "Optional", removeSkill: "Remove skill", noSkillsAdded: "No skills added",
   skillsPlaceholder: "Add a skill", addSkill: "+ Add",
-  creating: "Searching workers...", createJobBtn: "Search Workers", pleaseComplete: "Please complete:", complete: "Complete all requirements to search workers",
+  creating: "Searching...", createJobBtn: "Search", pleaseComplete: "Please complete:", complete: "Complete all requirements to search",
 } as const;
 
 declare global {
@@ -120,6 +120,9 @@ interface Job {
   title: string;
   headcount_required: number;
   max_daily_salary?: number | string | null;
+  wage_amount?: number | string | null;
+  wage_period?: WagePeriod | null;
+  wage_period_days?: number | null;
   min_experience?: number | null;
   trade_id?: string | null;
   required_skills?: string[];
@@ -154,6 +157,10 @@ interface HiringAgentJobDraft {
   title?: string | null;
   headcount_required?: number | null;
   max_daily_salary?: number | null;
+  wage_amount?: number | string | null;
+  wage_period?: WagePeriod | null;
+  wage_period_days?: number | null;
+
   min_experience?: number | null;
   work_duration_days?: number | null;
   work_timing?: string | null;
@@ -191,7 +198,10 @@ interface ManualJobFormState {
   title?: string | null;
   trade_id?: string | null;
   headcount_required?: number | null;
+  /** Wage amount as entered, for wage_period (the API derives the per-day figure for matching). */
   max_daily_salary?: number | null;
+  wage_period?: WagePeriod;
+  wage_period_days?: number | null;
   min_experience?: number | null;
   work_duration_days?: number | null;
   work_duration_months?: number | null;
@@ -240,6 +250,37 @@ function formatExperience(value?: number | null): string {
   return `${value} ${value === 1 ? "year" : "years"} experience`;
 }
 
+// Wage periods (migration 116). Working days used to derive the per-day figure for matching —
+// keep in sync with gleska-backend-f/app/schemas/job.py (the API recomputes it server-side).
+type WagePeriod = "DAY" | "WEEK" | "MONTH" | "YEAR" | "CUSTOM";
+const WAGE_PERIOD_OPTIONS: { value: WagePeriod; label: string }[] = [
+  { value: "DAY", label: "Per day" },
+  { value: "WEEK", label: "Per week" },
+  { value: "MONTH", label: "Per month" },
+  { value: "YEAR", label: "Per year" },
+  { value: "CUSTOM", label: "Custom days" },
+];
+const WAGE_PERIOD_WORKING_DAYS: Record<Exclude<WagePeriod, "CUSTOM">, number> = { DAY: 1, WEEK: 6, MONTH: 26, YEAR: 312 };
+
+function dailyWageEquivalent(amount: number, period: WagePeriod, customDays?: number | null): number | null {
+  const days = period === "CUSTOM" ? Number(customDays) : WAGE_PERIOD_WORKING_DAYS[period];
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(days) || days < 1) return null;
+  return Math.round((amount / days) * 100) / 100;
+}
+
+function formatRupees(value: number | string): string {
+  return `₹${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+/** Wage as the employer entered it, e.g. "₹25,000 / month"; older jobs fall back to per day. */
+function formatEnteredWage(source: { wage_amount?: number | string | null; wage_period?: WagePeriod | null; wage_period_days?: number | null; max_daily_salary?: number | string | null }): string | null {
+  const amount = source.wage_amount ?? source.max_daily_salary;
+  if (amount == null || !Number.isFinite(Number(amount))) return null;
+  const period = source.wage_amount != null ? source.wage_period || "DAY" : "DAY";
+  const unit = period === "CUSTOM" ? `${source.wage_period_days} days` : { DAY: "day", WEEK: "week", MONTH: "month", YEAR: "year" }[period];
+  return `${formatRupees(amount)} / ${unit}`;
+}
+
 function formatWage(value?: number | string | null): string {
   if (value == null || !Number.isFinite(Number(value))) return "Wage not specified";
   return `₹${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 0 })}/day`;
@@ -283,7 +324,7 @@ export default function EmployerDashboard() {
   const [dashboardReloadToken, setDashboardReloadToken] = React.useState(0);
   const [availableWorkerCount, setAvailableWorkerCount] = React.useState(0);
   const [activeWorkerCount, setActiveWorkerCount] = React.useState(0);
-  const [manualJobState, setManualJobState] = React.useState<ManualJobFormState>({ required_skills: [] });
+  const [manualJobState, setManualJobState] = React.useState<ManualJobFormState>({ required_skills: [], wage_period: "DAY" });
   const [isHiringAgentSending, setIsHiringAgentSending] = React.useState(false);
   const [hiringAgentInput, setHiringAgentInput] = React.useState("");
   const [hiringAttachedFiles, setHiringAttachedFiles] = React.useState<File[]>([]);
@@ -396,7 +437,7 @@ export default function EmployerDashboard() {
   const [hiringHistory, setHiringHistory] = React.useState<HiringAgentMessage[]>([
     {
       role: "assistant",
-        content: "Tell me what you need help with. I can help plan a job or discuss candidates for a selected job.",
+        content: "Tell me which employees you need. I can prepare the requirement or discuss candidates for one of your jobs.",
     },
   ]);
   const [hiringCandidates, setHiringCandidates] = React.useState<HiringAgentCandidate[]>([]);
@@ -426,7 +467,7 @@ export default function EmployerDashboard() {
     setHiringStateRevision(data.state_revision);
     setHiringHistory(data.history.length ? data.history : [{
       role: "assistant",
-      content: "Tell me what you need help with. I can help plan a job or discuss candidates for a selected job.",
+      content: "Tell me which employees you need. I can prepare the requirement or discuss candidates for one of your jobs.",
     }]);
     setHiringCandidates(data.candidate_results || []);
     setHiringCandidateStatus(data.candidate_result_status);
@@ -550,8 +591,14 @@ export default function EmployerDashboard() {
     // 3. Daily Wage (> 0, <= 1000000)
     if (state.max_daily_salary === null || state.max_daily_salary === undefined || isNaN(state.max_daily_salary)) {
       errors.max_daily_salary = jobFormCopy.wageRequired;
-    } else if (state.max_daily_salary <= 0 || state.max_daily_salary > 1000000) {
+    } else if (state.max_daily_salary <= 0 || state.max_daily_salary > 100000000) {
       errors.max_daily_salary = jobFormCopy.wageValid;
+    }
+    if (state.wage_period === "CUSTOM") {
+      const days = state.wage_period_days;
+      if (days == null || !Number.isInteger(days) || days < 1 || days > 366) {
+        errors.wage_period_days = jobFormCopy.wageDaysRequired;
+      }
     }
 
     // 4. Work Duration (1..365 days)
@@ -694,6 +741,7 @@ export default function EmployerDashboard() {
       trade_id: true,
       headcount_required: true,
       max_daily_salary: true,
+      wage_period_days: true,
       work_duration_days: true,
       work_timing: true,
       min_experience: true,
@@ -728,7 +776,16 @@ export default function EmployerDashboard() {
         title: manualJobState.trade_id!.trim(),
         trade_id: manualJobState.trade_id!.trim(),
         headcount_required: Number(manualJobState.headcount_required),
-        max_daily_salary: Number(manualJobState.max_daily_salary),
+        // The API stores the wage as entered and derives max_daily_salary itself; the daily
+        // equivalent is also sent so a not-yet-updated backend still records a correct figure.
+        wage_amount: Number(manualJobState.max_daily_salary),
+        wage_period: manualJobState.wage_period || "DAY",
+        ...(manualJobState.wage_period === "CUSTOM" ? { wage_period_days: Number(manualJobState.wage_period_days) } : {}),
+        max_daily_salary: dailyWageEquivalent(
+          Number(manualJobState.max_daily_salary),
+          manualJobState.wage_period || "DAY",
+          manualJobState.wage_period_days,
+        ),
         work_duration_days: Number(manualJobState.work_duration_days),
         work_timing: manualJobState.work_timing!.trim(),
         min_experience: Number(manualJobState.min_experience),
@@ -750,7 +807,7 @@ export default function EmployerDashboard() {
       toast.success("Job created successfully!");
 
       // Reset form state cleanly
-      setManualJobState({ required_skills: [] });
+      setManualJobState({ required_skills: [], wage_period: "DAY" });
       setDurationInputValue("");
       setExperienceInputValue("");
       setNewSkillInput("");
@@ -1379,7 +1436,7 @@ export default function EmployerDashboard() {
     setHiringConversationError("");
     setHiringHistory([{
       role: "assistant",
-      content: "Tell me about the job you need or ask me about an existing searching job. I can help prepare a job draft and show current matching candidates.",
+      content: "Tell me which employees you need, or ask about one of your existing jobs. I can prepare the requirement and show matching candidates.",
     }]);
     setHiringAgentInput("");
   };
@@ -1403,7 +1460,9 @@ export default function EmployerDashboard() {
       title: hiringJobDraft.title || prev.title,
       trade_id: hiringJobDraft.trade_id || prev.trade_id || hiringJobDraft.title || null,
       headcount_required: hiringJobDraft.headcount_required ?? prev.headcount_required,
-      max_daily_salary: hiringJobDraft.max_daily_salary ?? prev.max_daily_salary,
+      max_daily_salary: hiringJobDraft.wage_amount != null ? Number(hiringJobDraft.wage_amount) : hiringJobDraft.max_daily_salary ?? prev.max_daily_salary,
+      wage_period: hiringJobDraft.wage_amount != null ? hiringJobDraft.wage_period || "DAY" : hiringJobDraft.max_daily_salary != null ? "DAY" : prev.wage_period,
+      wage_period_days: hiringJobDraft.wage_amount != null ? hiringJobDraft.wage_period_days ?? null : prev.wage_period_days,
       work_duration_days: hiringJobDraft.work_duration_days ?? prev.work_duration_days,
       work_timing: hiringJobDraft.work_timing || prev.work_timing,
       min_experience: hiringJobDraft.min_experience ?? prev.min_experience,
@@ -2273,8 +2332,8 @@ export default function EmployerDashboard() {
                           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4 sm:text-sm">
                             {[
                               ["Job title", hiringJobDraft.title],
-                              ["Workers needed", hiringJobDraft.headcount_required != null ? `${hiringJobDraft.headcount_required} workers` : null],
-                              ["Daily wage", hiringJobDraft.max_daily_salary != null ? `₹${hiringJobDraft.max_daily_salary} / day` : null],
+                              ["Employees needed", hiringJobDraft.headcount_required != null ? `${hiringJobDraft.headcount_required} ${hiringJobDraft.headcount_required === 1 ? "employee" : "employees"}` : null],
+                              ["Wages", formatEnteredWage(hiringJobDraft)],
                               ["Work duration", hiringJobDraft.work_duration_days != null ? `${hiringJobDraft.work_duration_days} days` : null],
                               ["Daily working hours", hiringJobDraft.work_timing],
                               ["Minimum experience", hiringJobDraft.min_experience != null ? (hiringJobDraft.min_experience === 0 ? "Fresher (0 yrs)" : `${hiringJobDraft.min_experience} yrs`) : null],
@@ -2585,7 +2644,7 @@ export default function EmployerDashboard() {
                           value={hiringAgentInput}
                           disabled={isHiringAgentSending || isHiringConversationLoading}
                           onChange={(event) => setHiringAgentInput(event.target.value)}
-                          placeholder="Describe the workers you need..."
+                          placeholder="Describe the employees you need..."
                           aria-label="Message the AI Assistant"
                           className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
                         />
@@ -2716,39 +2775,89 @@ export default function EmployerDashboard() {
                         )}
                       </div>
 
-                      {/* Daily Wage */}
+                      {/* Wages: amount + payment period (+ number of days for a custom period) */}
                       <div className="space-y-1">
                         <label htmlFor="field-max_daily_salary" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                           {jobFormCopy.wage} <span className="text-rose-500">*</span>
                         </label>
-                        <div className="relative flex items-center">
-                          <span className="absolute left-3 text-sm font-semibold text-slate-500">₹</span>
-                          <input
-                            id="field-max_daily_salary"
-                            type="number"
-                            min="1"
-                            max="1000000"
-                            value={manualJobState.max_daily_salary ?? ""}
+                        <div className="flex items-center gap-2">
+                          <div className="relative flex min-w-0 flex-1 items-center">
+                            <span className="absolute left-3 text-sm font-semibold text-slate-500">₹</span>
+                            <input
+                              id="field-max_daily_salary"
+                              aria-label="Wage amount"
+                              type="number"
+                              min="1"
+                              max="100000000"
+                              value={manualJobState.max_daily_salary ?? ""}
+                              onChange={(e) => {
+                                const val = e.target.value ? Number(e.target.value) : null;
+                                setManualJobState((curr) => ({ ...curr, max_daily_salary: val }));
+                                if (touchedFields.max_daily_salary) {
+                                  const errs = validateManualJobForm({ ...manualJobState, max_daily_salary: val }, durationUnit, experienceUnit, durationInputValue, experienceInputValue);
+                                  setFormErrors((prev) => ({ ...prev, max_daily_salary: errs.max_daily_salary || "" }));
+                                }
+                              }}
+                              onBlur={() => handleFieldBlur("max_daily_salary")}
+                              placeholder={jobFormCopy.wagePlaceholder}
+                              className={`w-full rounded-xl border bg-slate-50/50 pl-7 pr-3 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                                touchedFields.max_daily_salary && currentFormErrors.max_daily_salary
+                                  ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
+                                  : "border-slate-200 dark:border-slate-700"
+                              }`}
+                            />
+                          </div>
+                          <select
+                            id="field-wage_period"
+                            aria-label="Wage period"
+                            value={manualJobState.wage_period || "DAY"}
                             onChange={(e) => {
-                              const val = e.target.value ? Number(e.target.value) : null;
-                              setManualJobState((curr) => ({ ...curr, max_daily_salary: val }));
-                              if (touchedFields.max_daily_salary) {
-                                const errs = validateManualJobForm({ ...manualJobState, max_daily_salary: val }, durationUnit, experienceUnit, durationInputValue, experienceInputValue);
-                                setFormErrors((prev) => ({ ...prev, max_daily_salary: errs.max_daily_salary || "" }));
-                              }
+                              const period = e.target.value as WagePeriod;
+                              setManualJobState((curr) => ({
+                                ...curr,
+                                wage_period: period,
+                                wage_period_days: period === "CUSTOM" ? curr.wage_period_days ?? null : null,
+                              }));
                             }}
-                            onBlur={() => handleFieldBlur("max_daily_salary")}
-                            placeholder={jobFormCopy.wagePlaceholder}
-                            className={`w-full rounded-xl border bg-slate-50/50 pl-7 pr-14 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
-                              touchedFields.max_daily_salary && currentFormErrors.max_daily_salary
-                                ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
-                                : "border-slate-200 dark:border-slate-700"
-                            }`}
-                          />
-                          <span className="absolute right-3 text-xs font-medium text-slate-400">{jobFormCopy.perDay}</span>
+                            className="w-[8.75rem] shrink-0 rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-sm font-semibold text-slate-700 outline-none transition focus:border-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          >
+                            {WAGE_PERIOD_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>{option.label}</option>
+                            ))}
+                          </select>
                         </div>
+                        {manualJobState.wage_period === "CUSTOM" && (
+                          <div className="flex items-center gap-2 pt-1">
+                            <label htmlFor="field-wage_period_days" className="text-xs font-medium text-slate-600 dark:text-slate-300">Covers</label>
+                            <input
+                              id="field-wage_period_days"
+                              type="number"
+                              inputMode="numeric"
+                              min="1"
+                              max="366"
+                              step="1"
+                              value={manualJobState.wage_period_days ?? ""}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                const val = raw === "" ? null : Number(raw);
+                                setManualJobState((curr) => ({ ...curr, wage_period_days: val }));
+                              }}
+                              onBlur={() => handleFieldBlur("wage_period_days")}
+                              placeholder="Days"
+                              className={`w-24 rounded-xl border bg-slate-50/50 px-3 py-1.5 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white ${
+                                touchedFields.wage_period_days && currentFormErrors.wage_period_days
+                                  ? "border-rose-300 bg-rose-50/30 dark:border-rose-800"
+                                  : "border-slate-200 dark:border-slate-700"
+                              }`}
+                            />
+                            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">days</span>
+                          </div>
+                        )}
                         {touchedFields.max_daily_salary && currentFormErrors.max_daily_salary && (
                           <p className="text-xs font-medium text-rose-500">{currentFormErrors.max_daily_salary}</p>
+                        )}
+                        {touchedFields.wage_period_days && currentFormErrors.wage_period_days && (
+                          <p className="text-xs font-medium text-rose-500">{currentFormErrors.wage_period_days}</p>
                         )}
                       </div>
                     </div>
@@ -3245,7 +3354,7 @@ export default function EmployerDashboard() {
               <div><p className="text-xs font-semibold uppercase text-slate-400">Required Trade</p><p className="mt-1">{selectedJob.trade_id || "Not specified"}</p></div>
               <div><p className="text-xs font-semibold uppercase text-slate-400">Workers Needed</p><p className="mt-1">{selectedJob.headcount_required}</p></div>
               <div><p className="text-xs font-semibold uppercase text-slate-400">Required Skills</p><p className="mt-1">{selectedJob.required_skills?.length ? selectedJob.required_skills.join(", ") : "No skills specified"}</p></div>
-              <div><p className="text-xs font-semibold uppercase text-slate-400">Max Daily Salary</p><p className="mt-1">{selectedJob.max_daily_salary != null ? `₹${selectedJob.max_daily_salary}` : "Not specified"}</p></div>
+              <div><p className="text-xs font-semibold uppercase text-slate-400">Wages</p><p className="mt-1">{formatEnteredWage(selectedJob) || "Not specified"}{selectedJob.wage_period && selectedJob.wage_period !== "DAY" && selectedJob.max_daily_salary != null ? <span className="block text-xs text-slate-500">≈ {formatRupees(selectedJob.max_daily_salary)} / day for matching</span> : null}</p></div>
               <div><p className="text-xs font-semibold uppercase text-slate-400">Min Experience</p><p className="mt-1">{selectedJob.min_experience != null ? `${selectedJob.min_experience} years` : "Not specified"}</p></div>
               <div><p className="text-xs font-semibold uppercase text-slate-400">Work Duration</p><p className="mt-1 font-semibold">{selectedJob.work_duration_days != null ? `${selectedJob.work_duration_days} days` : "Not specified"}</p></div>
               <div><p className="text-xs font-semibold uppercase text-slate-400">Daily Timing</p><p className="mt-1 font-semibold">{selectedJob.work_timing || "Not specified"}</p></div>

@@ -1,16 +1,40 @@
 """Schemas for employer job creation."""
 
 from datetime import datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 MAX_JOB_TITLE_LENGTH = 120
 MAX_HEADCOUNT = 1_000
 MAX_EXPERIENCE_YEARS = 100
 MAX_DAILY_SALARY = Decimal("1000000")
+MAX_WAGE_AMOUNT = Decimal("100000000")
+
+# Wage periods (migration 116). Matching compares jobs.max_daily_salary with each worker's expected
+# daily wage, so a non-daily wage is stored as entered (wage_amount + wage_period) AND converted to a
+# per-day equivalent using working days: 6 per week, 26 per month, 312 per year, or the custom
+# number of days the employer entered. NULL wage_period on older jobs means "per day".
+WagePeriod = Literal["DAY", "WEEK", "MONTH", "YEAR", "CUSTOM"]
+WAGE_PERIOD_WORKING_DAYS: dict[str, int] = {"DAY": 1, "WEEK": 6, "MONTH": 26, "YEAR": 312}
+
+
+def daily_wage_equivalent(amount: Decimal, period: str, custom_days: int | None = None) -> Decimal:
+    """Per-day equivalent of a wage, rounded to paise. Raises ValueError on invalid input."""
+    if amount is None or amount <= 0:
+        raise ValueError("wage_amount must be greater than 0")
+    if period == "CUSTOM":
+        if custom_days is None or custom_days < 1:
+            raise ValueError("wage_period_days is required for a custom period")
+        days = custom_days
+    elif period in WAGE_PERIOD_WORKING_DAYS:
+        days = WAGE_PERIOD_WORKING_DAYS[period]
+    else:
+        raise ValueError("unsupported wage_period")
+    return (Decimal(amount) / Decimal(days)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 class JobCreate(BaseModel):
@@ -25,6 +49,32 @@ class JobCreate(BaseModel):
     required_skills: list[str] | None = None
     work_duration_days: int | None = Field(default=None, ge=1, le=365)
     work_timing: str | None = Field(default=None, max_length=120)
+    # Optional (additive): wage as entered. When given, the server derives max_daily_salary from it
+    # and ignores any client-sent daily figure.
+    wage_amount: Decimal | None = Field(default=None, gt=0, le=MAX_WAGE_AMOUNT)
+    wage_period: WagePeriod | None = None
+    wage_period_days: int | None = Field(default=None, ge=1, le=366)
+
+    @model_validator(mode="after")
+    def derive_daily_wage(self) -> "JobCreate":
+        if self.wage_period is None:
+            if self.wage_amount is not None:
+                # Amount without a period = per day (same meaning as the old field).
+                self.wage_period = "DAY"
+            elif self.wage_period_days is not None:
+                raise ValueError("wage_period_days requires wage_period CUSTOM")
+            else:
+                return self  # legacy request: max_daily_salary only
+        if self.wage_amount is None:
+            raise ValueError("wage_amount is required when wage_period is set")
+        if self.wage_period != "CUSTOM":
+            if self.wage_period_days is not None:
+                raise ValueError("wage_period_days is only allowed for wage_period CUSTOM")
+        daily = daily_wage_equivalent(self.wage_amount, self.wage_period, self.wage_period_days)
+        if daily <= 0 or daily > MAX_DAILY_SALARY:
+            raise ValueError("wage converts to an invalid daily amount")
+        self.max_daily_salary = daily
+        return self
 
     @field_validator("title")
     @classmethod
@@ -85,6 +135,9 @@ class JobResponse(BaseModel):
     required_skills: list[str] = Field(default_factory=list)
     work_duration_days: int | None = None
     work_timing: str | None = None
+    wage_amount: Decimal | None = None
+    wage_period: str | None = None
+    wage_period_days: int | None = None
     status: str
     created_at: datetime
     updated_at: datetime | None = None

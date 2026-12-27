@@ -21,6 +21,9 @@ Read the root CLAUDE.md first. Commands and baselines are in its §3.
   (metrics), `planner`, `pipeline`, `answer` + `validator`, `documents` (RAG), `service`; router
   `routers/company_brain.py`. Fixtures/eval: `tests/company_brain_fixtures.py`, `tests/company_brain_eval.py`.
 - `routers/logistics.py` — Logistics vehicle listings / rental requests (migration 107).
+- Wage periods (migration 116): `schemas/job.py` `daily_wage_equivalent` + `JobCreate.derive_daily_wage`
+  compute `max_daily_salary` server-side; `JobService._store_wage_period` records the entered wage after
+  the unchanged `create_job_for_employer` RPC. Tests: `tests/test_job_wage_periods.py`.
 - Hiring agent conversations live in `assistant_conversations` (shared with the older job
   assistant; Hiring rows have `structured_state.agent_kind = "hiring_agent"`). Recents list/rename/
   archive: `HiringAgentService.list_conversations|rename_conversation|archive_conversation`
