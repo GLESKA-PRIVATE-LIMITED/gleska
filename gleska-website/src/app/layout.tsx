@@ -6,7 +6,7 @@ import "./globals.css";
 const displayFont = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "GO LESKA AI",
+  title: "GOLESKA",
   description: "AI FOR BUSINESSES AND INDUSTRIES.",
   icons: {
     icon: "/favicon.ico",

@@ -112,11 +112,11 @@ function SupplierWorkspaceContent({ children }: { children: React.ReactNode }) {
         <Link href="/" className="flex items-center gap-2">
           <img
             src="/favicon.ico"
-            alt="GO LESKA AI"
+            alt="GOLESKA"
             className="h-7 w-7 rounded-md"
           />
-          <span className="font-[var(--font-anton)] text-lg uppercase tracking-wide text-slate-900 dark:text-white">
-            GO LESKA AI
+          <span className="text-lg uppercase font-black tracking-[0.06em] text-slate-900 dark:text-white">
+            GOLESKA
           </span>
         </Link>
         <span className="w-10" />

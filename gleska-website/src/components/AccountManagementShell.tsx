@@ -247,7 +247,7 @@ export default function AccountManagementShell({
                 href={dashboardHref}
                 className="font-(--font-anton) text-xl uppercase tracking-wider text-slate-900 dark:text-white"
               >
-                GO LESKA AI
+                GOLESKA
               </Link>
             )}
             <button
@@ -280,7 +280,7 @@ export default function AccountManagementShell({
             href={dashboardHref}
             className="font-(--font-anton) text-xl uppercase tracking-wider text-slate-900 dark:text-white"
           >
-            GO LESKA AI
+            GOLESKA
           </Link>
           <span className="w-9" />
         </header>
@@ -302,7 +302,7 @@ export default function AccountManagementShell({
                     onClick={closeMobile}
                     className="font-(--font-anton) text-xl uppercase tracking-wider text-slate-900 dark:text-white"
                   >
-                    GO LESKA AI
+                    GOLESKA
                   </Link>
                   <button type="button" onClick={closeMobile} title="Close navigation">
                     <X size={20} />

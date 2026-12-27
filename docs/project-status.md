@@ -90,6 +90,10 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   home panels use `bg-panel` (#E4E5E7) — tokens in `globals.css`. Navbar is attached to the top
   with rounded bottom corners. Section headings use Archivo Expanded SemiBold (`next/font`,
   `.font-display-heading`). Deployment status badges take the agent's colour when subscribed.
+  Public brand is "GOLESKA" everywhere on the website (no "GO LESKA AI"; internal `goleska_*`
+  keys, headers and domains unchanged; the Android app still shows the old name). Public pages
+  share one studio-black footer (`components/landing/SiteFooter.tsx`): utility bar (social,
+  phone/email/location reveal, Terms/Privacy/Delete Account), oversized GOLESKA wordmark, copyright.
 
 ## Waiting on the owner
 - Add a verified price for `gemini-embedding-001` in /admin/billing for semantic document search.

@@ -261,9 +261,9 @@ export default function AuthCallbackPage() {
       <div className="flex flex-col items-center text-center">
         {/* Minimal GLESKA branding */}
         <div className="mb-6 flex items-center gap-2.5">
-          <img src="/favicon.ico" alt="GO LESKA AI" className="h-9 w-9 rounded-lg object-contain" />
-          <span className="font-[var(--font-anton)] text-2xl uppercase tracking-wider bg-[linear-gradient(180deg,#E86100_0%,#FFF5EA_48%,#128807_100%)] bg-clip-text text-transparent select-none whitespace-nowrap">
-            GO LESKA AI
+          <img src="/favicon.ico" alt="GOLESKA" className="h-9 w-9 rounded-lg object-contain" />
+          <span className="text-2xl uppercase font-black tracking-[0.06em] text-white select-none whitespace-nowrap">
+            GOLESKA
           </span>
         </div>
 

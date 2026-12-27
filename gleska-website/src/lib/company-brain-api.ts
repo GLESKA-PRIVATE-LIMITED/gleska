@@ -115,10 +115,10 @@ export function sourcesFromMessage(message: BrainMessage): BrainSource[] {
 
 const ERRORS: Record<string, string> = {
   INSUFFICIENT_CREDITS: "Your AI credits have run out. Add credits on the AI Credits page to keep using Company Brain.",
-  AI_PRICING_NOT_CONFIGURED: "AI is not set up yet (no model price). Please contact GO LESKA support.",
-  AI_FX_RATE_NOT_CONFIGURED: "AI is not set up yet (no exchange rate). Please contact GO LESKA support.",
+  AI_PRICING_NOT_CONFIGURED: "AI is not set up yet (no model price). Please contact GOLESKA support.",
+  AI_FX_RATE_NOT_CONFIGURED: "AI is not set up yet (no exchange rate). Please contact GOLESKA support.",
   BILLING_UNAVAILABLE: "AI billing is temporarily unavailable. Please try again shortly.",
-  BILLING_ACCOUNT_SUSPENDED: "Your AI billing account is suspended. Please contact GO LESKA support.",
+  BILLING_ACCOUNT_SUSPENDED: "Your AI billing account is suspended. Please contact GOLESKA support.",
   RATE_LIMITED: "You're asking questions very quickly. Please wait a minute and try again.",
   EMPLOYER_PROFILE_REQUIRED: "Company Brain is available to employer accounts only.",
   CONVERSATION_NOT_FOUND: "This conversation no longer exists.",

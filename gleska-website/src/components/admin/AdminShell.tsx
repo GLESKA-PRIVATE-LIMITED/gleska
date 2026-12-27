@@ -86,11 +86,11 @@ export default function AdminShell({
                 <Link href="/admin" className="flex items-center gap-2 min-w-0">
                   <img
                     src="/favicon.ico"
-                    alt="GO LESKA AI"
+                    alt="GOLESKA"
                     className="h-7 w-7 rounded-lg object-contain shrink-0"
                   />
-                  <span className="font-[var(--font-anton)] text-xl uppercase tracking-wider bg-[linear-gradient(180deg,#E86100_0%,#FFF5EA_48%,#128807_100%)] bg-clip-text text-transparent select-none whitespace-nowrap">
-                    GO LESKA AI
+                  <span className="text-xl uppercase font-black tracking-[0.06em] text-slate-900 dark:text-white select-none whitespace-nowrap">
+                    GOLESKA
                   </span>
                 </Link>
                 <button
@@ -213,11 +213,11 @@ export default function AdminShell({
           <Link href="/admin" className="flex items-center gap-2">
             <img
               src="/favicon.ico"
-              alt="GO LESKA AI"
+              alt="GOLESKA"
               className="h-6 w-6 rounded-md object-contain"
             />
-            <span className="font-[var(--font-anton)] text-lg uppercase tracking-wider bg-[linear-gradient(180deg,#E86100_0%,#FFF5EA_48%,#128807_100%)] bg-clip-text text-transparent select-none whitespace-nowrap">
-              GO LESKA AI
+            <span className="text-lg uppercase font-black tracking-[0.06em] text-slate-900 dark:text-white select-none whitespace-nowrap">
+              GOLESKA
             </span>
           </Link>
         </div>
@@ -243,11 +243,11 @@ export default function AdminShell({
                 >
                   <img
                     src="/favicon.ico"
-                    alt="GO LESKA AI"
+                    alt="GOLESKA"
                     className="h-6 w-6 rounded-md object-contain"
                   />
-                  <span className="font-[var(--font-anton)] text-lg uppercase tracking-wider bg-[linear-gradient(180deg,#E86100_0%,#FFF5EA_48%,#128807_100%)] bg-clip-text text-transparent select-none whitespace-nowrap">
-                    GO LESKA AI
+                  <span className="text-lg uppercase font-black tracking-[0.06em] text-slate-900 dark:text-white select-none whitespace-nowrap">
+                    GOLESKA
                   </span>
                 </Link>
                 <button

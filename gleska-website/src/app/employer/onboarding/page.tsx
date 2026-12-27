@@ -1287,7 +1287,7 @@ export default function EmployerOnboarding() {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-white">50,000+ Businesses</p>
-                    <p className="text-[10px] text-slate-400">Trust Go Leska platform</p>
+                    <p className="text-[10px] text-slate-400">Trust GOLESKA platform</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1 text-amber-400 text-xs font-bold">

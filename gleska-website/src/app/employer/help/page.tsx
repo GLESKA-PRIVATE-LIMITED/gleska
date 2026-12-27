@@ -40,7 +40,7 @@ const sections: HelpSection[] = [
     title: "Attendance",
     icon: CheckCircle2,
     items: [
-      "Review attendance records for workers hired through GO LESKA.",
+      "Review attendance records for workers hired through GOLESKA.",
       "Use the attendance workflow for check-in and check-out records.",
       "Filter attendance history by date, worker, job, site, or status.",
       "Correct an attendance record with a reason when the workflow allows it.",

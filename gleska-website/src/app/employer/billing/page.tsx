@@ -137,7 +137,7 @@ export default function EmployerBillingPage() {
             {wallet.status !== "active" && (
               <div role="alert" className="flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">
                 <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-                <p>Your AI billing account is suspended, so AI agents are paused. Please contact GO LESKA support.</p>
+                <p>Your AI billing account is suspended, so AI agents are paused. Please contact GOLESKA support.</p>
               </div>
             )}
 

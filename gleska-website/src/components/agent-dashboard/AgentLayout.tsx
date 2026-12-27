@@ -93,10 +93,10 @@ export default function AgentLayout({
           {mobileSidebarOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
         <Link href="/" className="flex items-center gap-2 min-w-0">
-          <img src="/favicon.ico" alt="GO LESKA AI" className="h-7 w-7 rounded-md shrink-0" />
+          <img src="/favicon.ico" alt="GOLESKA" className="h-7 w-7 rounded-md shrink-0" />
           <div className="min-w-0 text-left">
-            <span className="block font-[var(--font-anton)] text-lg uppercase tracking-wide text-slate-900 dark:text-white leading-tight">
-              GO LESKA AI
+            <span className="block text-lg uppercase font-black tracking-[0.06em] text-slate-900 dark:text-white leading-tight">
+              GOLESKA
             </span>
             <span className="block text-[9px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 leading-tight">
               {config.agentName}

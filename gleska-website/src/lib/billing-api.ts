@@ -86,7 +86,7 @@ export function agentLabel(agent: string): string {
 
 const ENTRY_LABELS: Record<string, string> = {
   purchase: "Credits purchased",
-  adjustment: "Credits added by GO LESKA",
+  adjustment: "Credits added by GOLESKA",
   settle: "AI usage",
   reserve: "Held for AI request",
   release: "Hold released",
@@ -94,7 +94,7 @@ const ENTRY_LABELS: Record<string, string> = {
 };
 
 export function entryLabel(entry: LedgerEntry): string {
-  if (entry.entry_type === "adjustment" && String(entry.delta_available).startsWith("-")) return "Credits removed by GO LESKA";
+  if (entry.entry_type === "adjustment" && String(entry.delta_available).startsWith("-")) return "Credits removed by GOLESKA";
   return ENTRY_LABELS[entry.entry_type] ?? entry.entry_type;
 }
 

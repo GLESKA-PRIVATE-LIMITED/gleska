@@ -22,7 +22,7 @@ function requestCode(error: unknown): string | null {
 }
 
 const ERROR_TEXT: Record<string, string> = {
-  BILLING_ACCOUNT_SUSPENDED: "Your billing account is suspended. Please contact GO LESKA support.",
+  BILLING_ACCOUNT_SUSPENDED: "Your billing account is suspended. Please contact GOLESKA support.",
   PAYMENT_PROVIDER_UNAVAILABLE: "The payment service is not responding. Please try again in a few minutes.",
 };
 

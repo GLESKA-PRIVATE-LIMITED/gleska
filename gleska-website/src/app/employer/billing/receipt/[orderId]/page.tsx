@@ -74,7 +74,7 @@ export default function CreditReceiptPage() {
             </thead>
             <tbody>
               <tr className="border-b border-slate-100">
-                <td className="py-3">GO LESKA AI credits (prepaid)</td>
+                <td className="py-3">GOLESKA credits (prepaid)</td>
                 <td className="py-3 text-right">{formatCredits(receipt.credits)}</td>
                 <td className="py-3 text-right">{formatRupees(receipt.credit_value_inr)}</td>
                 <td className="py-3 text-right">{formatRupees(receipt.amount_inr)}</td>
