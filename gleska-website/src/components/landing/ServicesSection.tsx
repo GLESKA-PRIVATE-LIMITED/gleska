@@ -2,20 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  Users,
-  Briefcase,
-  Truck,
-  FileText,
-  ShoppingCart,
-  Landmark,
-  Compass,
-  Wrench,
-  BrainCircuit,
-  Search,
-  ArrowRight,
-  Zap,
-} from "lucide-react";
+import { Search, ArrowRight } from "lucide-react";
 import { useAuth, type AuthUser, type NextStep } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getRouteForAuthenticatedUser } from "@/lib/auth-routing";
@@ -23,12 +10,6 @@ import { getRouteForAuthenticatedUser } from "@/lib/auth-routing";
 interface AgentCard {
   id: string;
   title: string;
-  status: string;
-  icon: React.ComponentType<{ className?: string; size?: number; strokeWidth?: number }>;
-  iconBoxStyle: string;
-  statusColor: string;
-  ctaColor: string;
-  dashboardCtaColor: string;
   hoverGlow: string;
 }
 
@@ -39,6 +20,7 @@ const DASHBOARD_PATHS: Record<string, string> = {
   "04": "/procurement",
   "05": "/financial",
   "06": "/tender-tracking",
+  // Company's Brain has no card; it opens from the centre of the deployment diagram.
   "08": "/company-brain",
   "general-work": "/general-work",
 };
@@ -52,48 +34,22 @@ function getDashboardHref(agentId: string, user: AuthUser | null, nextStep: Next
 
 function AgentCardsGrid({ agentCards }: { agentCards: AgentCard[] }) {
   const { user, nextStep } = useAuth();
-  const { t } = useLanguage();
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4 items-stretch">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4 items-stretch">
       {agentCards.map((agent) => (
-        <div
-          key={agent.title}
-          className={`group relative flex flex-col justify-between rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-3.5 md:p-4 shadow-sm shadow-slate-900/5 transition-all duration-250 ease-out hover:-translate-y-1 active:translate-y-0 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-900 ${agent.hoverGlow}`}
+        // The whole card is the link to the agent's existing dashboard (same destination and
+        // sign-in redirect the old "Dashboard" label used).
+        <Link
+          key={agent.id}
+          href={DASHBOARD_PATHS[agent.id] ? getDashboardHref(agent.id, user, nextStep) : "/#services"}
+          aria-label={agent.title}
+          className={`group relative flex min-h-[84px] sm:min-h-[104px] md:min-h-[108px] cursor-pointer items-center justify-center rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-3.5 md:p-4 text-center shadow-sm shadow-slate-900/5 transition-all duration-250 ease-out hover:-translate-y-1 active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:focus-visible:ring-offset-slate-900 ${agent.hoverGlow}`}
         >
-          {/* Top Row: Icon & Title on the Same Row */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div
-              className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl border transition-transform duration-200 group-hover:scale-105 shrink-0 ${agent.iconBoxStyle}`}
-            >
-              <agent.icon className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-black dark:text-white" strokeWidth={2.25} />
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight tracking-tight min-w-0">
-              {agent.title}
-            </h3>
-          </div>
-
-          {/* Action Row: Subscribe / Dashboard */}
-          <div className="mt-3 sm:mt-3.5 flex items-center justify-start border-t border-slate-100 pt-2 sm:pt-2.5 text-xs font-semibold dark:border-slate-800/80">
-            {DASHBOARD_PATHS[agent.id] ? (
-              <Link
-                href={getDashboardHref(agent.id, user, nextStep)}
-                className={`inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold transition-colors ${agent.id === "01" ? agent.dashboardCtaColor : agent.ctaColor}`}
-              >
-                <span>{t("services.dashboard")}</span>
-                <ArrowRight size={13} className="shrink-0" />
-              </Link>
-            ) : (
-              <Link
-                href="/#services"
-                className={`inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold transition-colors ${agent.ctaColor}`}
-              >
-                <span>{t("services.dashboard")}</span>
-                <ArrowRight size={13} className="shrink-0" />
-              </Link>
-            )}
-          </div>
-        </div>
+          <h3 className="text-base sm:text-lg md:text-xl font-bold tracking-tight leading-tight text-slate-900 text-balance dark:text-white">
+            {agent.title}
+          </h3>
+        </Link>
       ))}
     </div>
   );
@@ -101,106 +57,49 @@ function AgentCardsGrid({ agentCards }: { agentCards: AgentCard[] }) {
 
 export default function ServicesSection() {
   const { t } = useLanguage();
+  const { user, nextStep } = useAuth();
+  const brainHref = getDashboardHref("08", user, nextStep);
 
   const agentCards: AgentCard[] = [
     {
       id: "01",
       title: t('services.agentHiring'),
-      status: t('services.active'),
-      icon: Users,
-      iconBoxStyle: "bg-blue-50 border-blue-100 dark:bg-blue-950/60 dark:border-blue-800",
-      statusColor: "bg-blue-50 text-blue-600 border border-blue-200/60 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800",
-      ctaColor: "text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300",
-      dashboardCtaColor: "text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300",
       hoverGlow: "hover:border-blue-400/80 hover:shadow-[0_10px_25px_-5px_rgba(37,99,235,0.22),0_4px_10px_-3px_rgba(37,99,235,0.15)] focus-within:border-blue-400 focus-within:shadow-[0_10px_25px_-5px_rgba(37,99,235,0.22)] active:shadow-[0_4px_12px_-2px_rgba(37,99,235,0.2)]",
     },
     {
       id: "general-work",
       title: t('services.agentGeneralWork'),
-      status: t('services.comingSoon'),
-      icon: Briefcase,
-      iconBoxStyle: "bg-orange-50 border-orange-100 dark:bg-orange-950/60 dark:border-orange-800",
-      statusColor: "bg-orange-50 text-orange-600 border border-orange-200/60 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800",
-      ctaColor: "text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300",
-      dashboardCtaColor: "text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300",
       hoverGlow: "hover:border-orange-400/80 hover:shadow-[0_10px_25px_-5px_rgba(249,115,22,0.22),0_4px_10px_-3px_rgba(249,115,22,0.15)] focus-within:border-orange-400 focus-within:shadow-[0_10px_25px_-5px_rgba(249,115,22,0.22)] active:shadow-[0_4px_12px_-2px_rgba(249,115,22,0.2)]",
     },
     {
       id: "02",
       title: t('services.agentLogistics'),
-      status: t('services.comingSoon'),
-      icon: Truck,
-      iconBoxStyle: "bg-emerald-50 border-emerald-100 dark:bg-emerald-950/60 dark:border-emerald-800",
-      statusColor: "bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800",
-      ctaColor: "text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300",
-      dashboardCtaColor: "text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300",
       hoverGlow: "hover:border-emerald-400/80 hover:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.22),0_4px_10px_-3px_rgba(16,185,129,0.15)] focus-within:border-emerald-400 focus-within:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.22)] active:shadow-[0_4px_12px_-2px_rgba(16,185,129,0.2)]",
     },
     {
       id: "03",
       title: t('services.agentTender'),
-      status: t('services.comingSoon'),
-      icon: FileText,
-      iconBoxStyle: "bg-amber-50 border-amber-100 dark:bg-amber-950/60 dark:border-amber-800",
-      statusColor: "bg-amber-50 text-amber-600 border border-amber-200/60 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800",
-      ctaColor: "text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300",
-      dashboardCtaColor: "text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300",
       hoverGlow: "hover:border-amber-400/80 hover:shadow-[0_10px_25px_-5px_rgba(245,158,11,0.24),0_4px_10px_-3px_rgba(245,158,11,0.16)] focus-within:border-amber-400 focus-within:shadow-[0_10px_25px_-5px_rgba(245,158,11,0.24)] active:shadow-[0_4px_12px_-2px_rgba(245,158,11,0.2)]",
     },
     {
       id: "04",
       title: t('services.agentProcurement'),
-      status: t('services.comingSoon'),
-      icon: ShoppingCart,
-      iconBoxStyle: "bg-purple-50 border-purple-100 dark:bg-purple-950/60 dark:border-purple-800",
-      statusColor: "bg-purple-50 text-purple-600 border border-purple-200/60 dark:bg-purple-950/60 dark:text-purple-400 dark:border-purple-800",
-      ctaColor: "text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300",
-      dashboardCtaColor: "text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300",
       hoverGlow: "hover:border-purple-400/80 hover:shadow-[0_10px_25px_-5px_rgba(168,85,247,0.22),0_4px_10px_-3px_rgba(168,85,247,0.15)] focus-within:border-purple-400 focus-within:shadow-[0_10px_25px_-5px_rgba(168,85,247,0.22)] active:shadow-[0_4px_12px_-2px_rgba(168,85,247,0.2)]",
     },
     {
       id: "05",
       title: t('services.agentFinancial'),
-      status: t('services.comingSoon'),
-      icon: Landmark,
-      iconBoxStyle: "bg-indigo-50 border-indigo-100 dark:bg-indigo-950/60 dark:border-indigo-800",
-      statusColor: "bg-indigo-50 text-indigo-600 border border-indigo-200/60 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800",
-      ctaColor: "text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300",
-      dashboardCtaColor: "text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300",
       hoverGlow: "hover:border-indigo-400/80 hover:shadow-[0_10px_25px_-5px_rgba(99,102,241,0.22),0_4px_10px_-3px_rgba(99,102,241,0.15)] focus-within:border-indigo-400 focus-within:shadow-[0_10px_25px_-5px_rgba(99,102,241,0.22)] active:shadow-[0_4px_12px_-2px_rgba(99,102,241,0.2)]",
     },
     {
       id: "06",
       title: t('services.agentTenderTracking'),
-      status: t('services.comingSoon'),
-      icon: Compass,
-      iconBoxStyle: "bg-cyan-50 border-cyan-100 dark:bg-cyan-950/60 dark:border-cyan-800",
-      statusColor: "bg-cyan-50 text-cyan-600 border border-cyan-200/60 dark:bg-cyan-950/60 dark:text-cyan-400 dark:border-cyan-800",
-      ctaColor: "text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300",
-      dashboardCtaColor: "text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300",
       hoverGlow: "hover:border-cyan-400/80 hover:shadow-[0_10px_25px_-5px_rgba(6,182,212,0.22),0_4px_10px_-3px_rgba(6,182,212,0.15)] focus-within:border-cyan-400 focus-within:shadow-[0_10px_25px_-5px_rgba(6,182,212,0.22)] active:shadow-[0_4px_12px_-2px_rgba(6,182,212,0.2)]",
     },
     {
       id: "07",
       title: t('services.agentMaintenance'),
-      status: t('services.comingSoon'),
-      icon: Wrench,
-      iconBoxStyle: "bg-rose-50 border-rose-100 dark:bg-rose-950/60 dark:border-rose-800",
-      statusColor: "bg-rose-50 text-rose-600 border border-rose-200/60 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800",
-      ctaColor: "text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300",
-      dashboardCtaColor: "text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300",
       hoverGlow: "hover:border-rose-400/80 hover:shadow-[0_10px_25px_-5px_rgba(244,63,94,0.22),0_4px_10px_-3px_rgba(244,63,94,0.15)] focus-within:border-rose-400 focus-within:shadow-[0_10px_25px_-5px_rgba(244,63,94,0.22)] active:shadow-[0_4px_12px_-2px_rgba(244,63,94,0.2)]",
-    },
-    {
-      id: "08",
-      title: t('services.agentBrain'),
-      status: t('services.comingSoon'),
-      icon: BrainCircuit,
-      iconBoxStyle: "bg-violet-50 border-violet-100 dark:bg-violet-950/60 dark:border-violet-800",
-      statusColor: "bg-violet-50 text-violet-600 border border-violet-200/60 dark:bg-violet-950/60 dark:text-violet-400 dark:border-violet-800",
-      ctaColor: "text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300",
-      dashboardCtaColor: "text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300",
-      hoverGlow: "hover:border-violet-400/80 hover:shadow-[0_10px_25px_-5px_rgba(139,92,246,0.22),0_4px_10px_-3px_rgba(139,92,246,0.15)] focus-within:border-violet-400 focus-within:shadow-[0_10px_25px_-5px_rgba(139,92,246,0.22)] active:shadow-[0_4px_12px_-2px_rgba(139,92,246,0.2)]",
     },
   ];
 
@@ -253,7 +152,7 @@ export default function ServicesSection() {
           <AgentCardsGrid agentCards={agentCards} />
 
           {/* Compact Pill Search Bar */}
-          <div className="mt-5 sm:mt-7 md:mt-8 flex justify-center">
+          <div className="mt-4 sm:mt-5 md:mt-6 flex justify-center">
             <div className="w-full max-w-xs sm:max-w-md">
               <div className="group flex items-center rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-sm shadow-slate-900/5 backdrop-blur-sm transition-all duration-200 focus-within:border-indigo-400 focus-within:shadow-md focus-within:shadow-indigo-500/10 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/95 dark:focus-within:border-indigo-500">
                 <Search className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-focus-within:text-indigo-600 dark:text-slate-500 dark:group-focus-within:text-indigo-400" />
@@ -280,11 +179,6 @@ export default function ServicesSection() {
             
             {/* LEFT SIDE: Deployment Text & Status List */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300">
-                <Zap size={14} />
-                {t('services.liveAgentsBadge')}
-              </div>
-
               <h2 className="inline-block pr-3 font-[var(--font-anton)] text-3xl sm:text-4xl lg:text-[2.6rem] xl:text-5xl uppercase tracking-wide bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent sm:whitespace-nowrap">
                 {t('services.liveTitle')}
               </h2>
@@ -336,8 +230,12 @@ export default function ServicesSection() {
                   <div className="h-full w-full rounded-full bg-slate-100/30 backdrop-blur-xs"></div>
                 </div>
 
-                {/* Stationary Center Core Card */}
-                <div className="relative z-10 flex h-48 w-48 sm:h-64 sm:w-64 flex-col items-center justify-center rounded-full border border-slate-200/90 bg-white/95 p-4 text-center shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+                {/* Stationary Center Core Card: opens Company's Brain (moved here from the agent cards) */}
+                <Link
+                  href={brainHref}
+                  aria-label={`${t('services.companys')} ${t('services.digitalBrain')} – ${t('services.coreOrchestrator')}`}
+                  className="relative z-10 flex h-48 w-48 sm:h-64 sm:w-64 cursor-pointer flex-col items-center justify-center rounded-full border border-slate-200/90 bg-white/95 p-4 text-center shadow-xl backdrop-blur-md transition-all duration-250 ease-out hover:scale-[1.03] hover:shadow-2xl active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900/95 dark:focus-visible:ring-offset-slate-900"
+                >
                   <span className="font-[var(--font-anton)] text-xl sm:text-2xl uppercase tracking-wider text-slate-900 dark:text-white leading-tight">
                     {t('services.companys')}
                   </span>
@@ -347,7 +245,7 @@ export default function ServicesSection() {
                   <span className="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                     {t('services.coreOrchestrator')}
                   </span>
-                </div>
+                </Link>
 
               </div>
             </div>

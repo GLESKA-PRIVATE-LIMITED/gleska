@@ -80,6 +80,11 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   Tests: `tests/test_company_brain_*.py`, `tests/test_logistics_api.py`, eval suite (44/44),
   `supabase/tests/106_company_brain_test.sql`, `src/components/agents/company-brain/companyBrain.test.tsx`.
 
+- Landing page (2026-12-27): 8 agent cards (Company's Brain card removed; its entry point is now the
+  clickable "Company's Digital Brain / Core Orchestrator" centre of the deployment diagram), whole
+  cards are links (no Dashboard label, no icons, centred names), "Live deployed agents" badge
+  removed, navbar wordmark GOLESKA / GLESKA PRIVATE LIMITED (`components/landing/`).
+
 ## Waiting on the owner
 - Add a verified price for `gemini-embedding-001` in /admin/billing for semantic document search.
 - To switch AI back on: in `/admin/billing` enter the verified Gemini price for `GEMINI_MODEL`, a

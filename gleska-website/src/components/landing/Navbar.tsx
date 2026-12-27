@@ -243,10 +243,13 @@ export default function Navbar({
   return (
     <div ref={containerRef} className="sticky top-4 z-50 px-4 sm:px-8">
       <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 sm:px-8 sm:py-3.5 shadow-xl shadow-slate-900/5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 dark:shadow-black/20">
-        <Link href="/" className="flex items-center gap-2 sm:gap-3.5">
-          <img src="/favicon.ico" alt="GO LESKA AI" className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain" />
-          <span className="font-[var(--font-anton)] text-xl sm:text-3xl uppercase tracking-wider bg-[linear-gradient(180deg,#E86100_0%,#FFF5EA_48%,#128807_100%)] bg-clip-text text-transparent select-none whitespace-nowrap">
-            GO LESKA AI
+        <Link href="/" aria-label="GOLESKA – Gleska Private Limited, home" className="flex flex-col justify-center leading-none select-none">
+          {/* Two-line typographic wordmark (ROBOGENT-style): heavy wide name, letter-spaced company line */}
+          <span className="whitespace-nowrap text-xl sm:text-[1.7rem] font-black uppercase tracking-[0.06em] text-slate-900 dark:text-white">
+            GOLESKA
+          </span>
+          <span className="mt-1 whitespace-nowrap text-[0.5rem] sm:text-[0.6rem] font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">
+            GLESKA PRIVATE LIMITED
           </span>
         </Link>
 
