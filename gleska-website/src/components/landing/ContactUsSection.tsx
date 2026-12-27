@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import FaqRobot from "@/components/landing/faq-robot/FaqRobot";
 import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
@@ -327,16 +328,8 @@ export default function ContactUsSection({ showHeader = true }: { showHeader?: b
         </div>
       </div>
 
-      {/* Floating FAQs Button */}
-      <button
-        onClick={() => setFaqDrawerOpen(true)}
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-indigo-500/30 transition-all hover:scale-105 hover:from-blue-700 hover:to-indigo-700 active:scale-95"
-        id="open-faq-drawer-btn"
-        aria-label={t('contact.openFaqs')}
-      >
-        <HelpCircle size={20} />
-        <span>{t('contact.openFaqs')}</span>
-      </button>
+      {/* Floating FAQ robot — opens the same FAQ drawer as the former FAQs button */}
+      <FaqRobot id="open-faq-drawer-btn" label={`Open ${t('contact.openFaqs')}`} onOpen={() => setFaqDrawerOpen(true)} />
 
       {/* FAQ Drawer Backdrop */}
       <div

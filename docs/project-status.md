@@ -114,6 +114,10 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   messages); title = `structured_state.title` or General Work `make_title(first message)`; delete =
   status ARCHIVED. No schema change. Homepage: "Industrial Maintenance" card is now "Robogent"
   (id 07, route /industrial-maintenance unchanged), placed second after Hiring.
+  FAQ robot (2026-12-27): the floating FAQs pill is now a procedural three.js robot
+  (`components/landing/faq-robot/`: `robotScene.ts` lazy-loaded after idle, `FaqRobot.tsx` button +
+  static SVG fallback for no-WebGL / while loading). It opens the same FAQ drawer
+  (`ContactUsSection`). Paused when the tab is hidden; still frame for prefers-reduced-motion.
   Worker sidebar unchanged; mobile app not yet updated to match.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,

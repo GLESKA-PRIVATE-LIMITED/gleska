@@ -47,6 +47,12 @@
     color: #ffffff;
   }
 
+  /* FAQ robot contact shadow: breathes in time with the float. */
+  @keyframes robot-shadow {
+    0%, 100% { transform: scaleX(1); opacity: 0.9; }
+    50% { transform: scaleX(0.82); opacity: 0.6; }
+  }
+
   .font-display-heading {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
     font-stretch: 125%;
