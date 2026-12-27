@@ -84,6 +84,8 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   clickable "Company's Digital Brain / Core Orchestrator" centre of the deployment diagram), whole
   cards are links (no Dashboard label, no icons, centred names), "Live deployed agents" badge
   removed, navbar wordmark GOLESKA / GLESKA PRIVATE LIMITED (`components/landing/`).
+  The subtitle line is letter-spread to exactly GOLESKA's width; the "Ready to experience the
+  future" heading was removed.
 
 ## Waiting on the owner
 - Add a verified price for `gemini-embedding-001` in /admin/billing for semantic document search.

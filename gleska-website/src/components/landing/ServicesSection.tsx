@@ -140,9 +140,6 @@ export default function ServicesSection() {
               {t('services.title')}
             </h1>
 
-            <h2 className="inline-block pr-2 sm:pr-3 font-[var(--font-anton)] text-base sm:text-2xl md:text-4xl lg:text-5xl uppercase tracking-wide bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent sm:whitespace-nowrap">
-              {t('services.subtitle')}
-            </h2>
             <p className="mt-1.5 sm:mt-3 text-xs sm:text-base md:text-lg font-medium leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl mx-auto line-clamp-2 sm:line-clamp-none">
               {t('services.description')}
             </p>

@@ -8,6 +8,8 @@ import LanguageSelector from "@/components/landing/LanguageSelector";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 
+const BRAND_SUBTITLE = "GLESKA PRIVATE LIMITED";
+
 export default function Navbar({
   rightAction,
 }: {
@@ -243,13 +245,21 @@ export default function Navbar({
   return (
     <div ref={containerRef} className="sticky top-4 z-50 px-4 sm:px-8">
       <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 sm:px-8 sm:py-3.5 shadow-xl shadow-slate-900/5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 dark:shadow-black/20">
-        <Link href="/" aria-label="GOLESKA – Gleska Private Limited, home" className="flex flex-col justify-center leading-none select-none">
-          {/* Two-line typographic wordmark (ROBOGENT-style): heavy wide name, letter-spaced company line */}
-          <span className="whitespace-nowrap text-xl sm:text-[1.7rem] font-black uppercase tracking-[0.06em] text-slate-900 dark:text-white">
+        <Link href="/" aria-label="GOLESKA – Gleska Private Limited, home" className="inline-flex flex-col justify-center leading-none select-none">
+          {/* Two-line typographic wordmark (ROBOGENT-style). The negative right margin cancels the
+              letter-spacing after the final "A", so the box ends exactly at the A's edge. */}
+          <span className="mr-[-0.06em] whitespace-nowrap text-xl sm:text-[1.7rem] font-black uppercase tracking-[0.06em] text-slate-900 dark:text-white">
             GOLESKA
           </span>
-          <span className="mt-1 whitespace-nowrap text-[0.5rem] sm:text-[0.6rem] font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">
-            GLESKA PRIVATE LIMITED
+          {/* Letters are spread evenly across GOLESKA's width, so "G" and "D" line up with its
+              first and last letters on every font and screen size, without stretching glyphs. */}
+          <span
+            aria-hidden="true"
+            className="mt-1 flex justify-between whitespace-nowrap text-[0.45rem] sm:text-[0.55rem] font-semibold uppercase text-slate-500 dark:text-slate-400"
+          >
+            {Array.from(BRAND_SUBTITLE).map((char, index) => (
+              <span key={index}>{char === " " ? "\u00A0" : char}</span>
+            ))}
           </span>
         </Link>
 
