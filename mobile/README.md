@@ -1,11 +1,11 @@
-# GLESKA mobile apps
+# GOLESKA mobile apps
 
 The mobile source is shared where appropriate, but Android produces two independent apps:
 
-- **GLESKA Worker** (`com.gleska.worker`) has worker-only authentication, navigation, dashboards, and workflows.
-- **GLESKA Employer** (`com.gleska.employer`) has employer-only authentication, navigation, dashboards, and workflows.
+- **GOLESKA Worker** (`com.gleska.worker`) has worker-only authentication, navigation, dashboards, and workflows.
+- **GOLESKA Employer** (`com.gleska.employer`) has employer-only authentication, navigation, dashboards, and workflows.
 
-Each app build selects its own route tree and app-specific OAuth callback. Both use the same configured GLESKA API, Supabase authentication, database, and persisted records. The mobile clients use the authenticated backend API; they do not bypass backend authorization or Supabase RLS.
+Each app build selects its own route tree and app-specific OAuth callback. Both use the same configured GOLESKA API, Supabase authentication, database, and persisted records. The mobile clients use the authenticated backend API; they do not bypass backend authorization or Supabase RLS.
 
 ## Configure
 
