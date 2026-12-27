@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft, Shield } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
+import SiteFooter from "@/components/landing/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Gleska",
@@ -81,51 +80,42 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-site text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="relative min-h-screen overflow-x-clip bg-site text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
 
-      <header className="bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white">
-        <div className="mx-auto max-w-7xl px-6 py-14 sm:py-18 md:py-20">
-          <Link
-            href="/"
-            className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-white/75 transition hover:text-white"
-          >
-            <ArrowLeft size={16} /> Back to home
-          </Link>
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/90">
-              <Shield size={14} /> Your information
-            </div>
-            <h1 className="font-[var(--font-anton)] text-4xl uppercase leading-[0.95] sm:text-6xl md:text-7xl">
+      <section className="relative px-3 py-8 sm:px-6 sm:py-16">
+        <article className="mx-auto max-w-5xl space-y-10 rounded-2xl border border-slate-200/80 bg-panel p-6 shadow-lg shadow-slate-900/5 sm:rounded-3xl sm:p-12 md:p-16 dark:border-slate-800/80 dark:bg-slate-900/70">
+          <header className="space-y-2">
+            <h1 className="font-display-heading text-[1.6rem] leading-[1.1] text-[#111318] sm:text-4xl lg:text-[2.4rem] dark:text-white">
               Privacy Policy
             </h1>
-            <p className="text-sm font-medium text-white/75">Last updated: October 20, 2026</p>
-          </div>
-        </div>
-      </header>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Last updated: October 20, 2026</p>
+          </header>
 
-      <main className="mx-auto max-w-4xl space-y-10 px-6 py-12 sm:py-16">
-        <p className="text-base leading-7 text-slate-600 dark:text-slate-300">
-          This Policy applies to information handled through Gleska&apos;s Services. Some features may involve additional notices or choices when you use them.
-        </p>
-        {sections.map((section) => (
-          <section key={section.title} className="space-y-3">
-            <h2 className="font-[var(--font-anton)] text-2xl uppercase text-indigo-700 dark:text-indigo-300">
-              {section.title}
-            </h2>
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-                {paragraph}
-              </p>
-            ))}
-            {section.items && (
-              <ul className="list-disc space-y-2 pl-6 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-                {section.items.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            )}
-          </section>
-        ))}
-      </main>
+          <p className="text-base leading-7 text-slate-700 dark:text-slate-300">
+            This Policy applies to information handled through Gleska&apos;s Services. Some features may involve additional notices or choices when you use them.
+          </p>
+          {sections.map((section) => (
+            <section key={section.title} className="space-y-3 border-t border-slate-300/60 pt-8 dark:border-slate-800">
+              <h2 className="text-lg font-bold uppercase tracking-wide text-[#111318] sm:text-xl dark:text-white">
+                {section.title}
+              </h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="text-sm leading-7 text-slate-700 sm:text-base dark:text-slate-300">
+                  {paragraph}
+                </p>
+              ))}
+              {section.items && (
+                <ul className="list-disc space-y-2 pl-6 text-sm leading-7 text-slate-700 marker:text-slate-500 sm:text-base dark:text-slate-300">
+                  {section.items.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              )}
+            </section>
+          ))}
+        </article>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }

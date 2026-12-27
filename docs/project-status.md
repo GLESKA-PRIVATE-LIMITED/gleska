@@ -100,7 +100,7 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   versionCode 4 / 1.0.3. Not yet built as AAB or published.
   The About section (`components/landing/AboutSection.tsx`, on `/` and `/about`) is two cards,
   About Us and Our Vision, one paragraph each; English only (`about.usText`, `about.ourVision*`).
-  Contact and Terms have no hero banner; the contact section is a "Contact Us" heading, details,
+  Contact, Terms and Privacy have no hero banner (Privacy: one light-grey panel + footer); the contact section is a "Contact Us" heading, details,
   three monochrome call/email/map shortcuts and the form (no info cards); Terms opens with its heading. Sign In / Login / Logout / Send Message / Join use the
   `.btn-mono` style (solid black, `globals.css`).
 

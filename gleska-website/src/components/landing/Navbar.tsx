@@ -188,7 +188,7 @@ export default function Navbar({
 
   // Shared desktop navigation links
   const desktopNavLinksMarkup = (
-    <div className="hidden items-center gap-6 lg:gap-8 text-sm lg:text-base font-bold tracking-wide text-slate-700 md:flex dark:text-slate-200">
+    <div className="hidden items-center gap-5 lg:gap-8 text-sm lg:text-base font-bold tracking-wide text-slate-700 md:flex dark:text-slate-200">
       {navLinks.map((link) => (
         <Link
           key={link.href}
@@ -240,7 +240,7 @@ export default function Navbar({
   return (
     <div ref={containerRef} className="sticky top-0 z-50 px-1.5 sm:px-4">
       {/* Attached to the top edge, large rounded bottom corners, a little wider than the page panels. */}
-      <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-b-[1.75rem] sm:rounded-b-[2.5rem] bg-white px-5 py-3 sm:px-10 sm:py-4 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.28)] dark:bg-slate-900 dark:shadow-black/40">
+      <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-b-[1.75rem] sm:rounded-b-[2.5rem] bg-white px-5 py-3 sm:px-10 sm:py-4 md:px-6 lg:px-10 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.28)] dark:bg-slate-900 dark:shadow-black/40">
         <Link href="/" aria-label="GOLESKA – Gleska Private Limited, home" className="inline-flex flex-col justify-center leading-none select-none">
           {/* Two-line typographic wordmark (ROBOGENT-style). The negative right margin cancels the
               letter-spacing after the final "A", so the box ends exactly at the A's edge. */}
