@@ -119,3 +119,29 @@ class HiringAgentConversationResponse(BaseModel):
     job_site_name: str | None = None
     job_confirmation_token: str | None = None
     created_job_id: str | None = None
+
+
+class HiringAgentConversationSummary(BaseModel):
+    """One row of the Hiring dashboard's Recents list."""
+
+    conversation_id: str
+    title: str
+    updated_at: str
+    job_id: str | None = None
+    created_job_id: str | None = None
+
+
+class HiringAgentConversationList(BaseModel):
+    conversations: list[HiringAgentConversationSummary] = Field(default_factory=list)
+
+
+class HiringAgentConversationRename(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("TITLE_REQUIRED")
+        return value

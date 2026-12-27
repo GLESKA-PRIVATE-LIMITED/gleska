@@ -10,7 +10,7 @@ import { AgentConfig } from "@/components/agent-dashboard/types";
 
 export const maintenanceConfig: AgentConfig = {
   agentId: "industrial-maintenance",
-  agentName: "INDUSTRIAL MAINTENANCE AGENT",
+  agentName: "Robogent",
   badgeText: "PREDICTIVE MAINTENANCE AI",
   title: "Manage Maintenance",
   sidebarItems: [

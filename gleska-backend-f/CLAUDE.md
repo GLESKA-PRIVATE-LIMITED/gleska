@@ -21,6 +21,10 @@ Read the root CLAUDE.md first. Commands and baselines are in its §3.
   (metrics), `planner`, `pipeline`, `answer` + `validator`, `documents` (RAG), `service`; router
   `routers/company_brain.py`. Fixtures/eval: `tests/company_brain_fixtures.py`, `tests/company_brain_eval.py`.
 - `routers/logistics.py` — Logistics vehicle listings / rental requests (migration 107).
+- Hiring agent conversations live in `assistant_conversations` (shared with the older job
+  assistant; Hiring rows have `structured_state.agent_kind = "hiring_agent"`). Recents list/rename/
+  archive: `HiringAgentService.list_conversations|rename_conversation|archive_conversation`
+  (tests: `tests/test_hiring_agent_recents.py`). Keep `{**state}` when rewriting state so `title` survives.
 - `tests/` — pytest, one file per area; fakes replace the Supabase client (see `test_general_work.py`
   for a reusable in-memory `FakeSupabase` with filters, inserts, updates, storage).
 

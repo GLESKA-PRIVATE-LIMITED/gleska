@@ -25,7 +25,7 @@ const AGENT_COLORS: Record<string, { solid: string; onSolid: string }> = {
   "04": { solid: "bg-purple-500", onSolid: "text-slate-950" }, // Procurement
   "05": { solid: "bg-indigo-500", onSolid: "text-white" }, // Financials
   "06": { solid: "bg-cyan-500", onSolid: "text-slate-950" }, // Tender Tracking
-  "07": { solid: "bg-rose-500", onSolid: "text-slate-950" }, // Industrial Maintenance
+  "07": { solid: "bg-rose-500", onSolid: "text-slate-950" }, // Robogent (formerly Industrial Maintenance)
 };
 
 const UNSUBSCRIBED_BADGE = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200";
@@ -83,11 +83,18 @@ export default function ServicesSection() {
   const { user, nextStep } = useAuth();
   const brainHref = getDashboardHref("08", user, nextStep);
 
+  // Display order (all screen sizes): Hiring, Robogent, General Work, Logistics, Tender Filing,
+  // Procurement, Financials, Tender Tracking. Ids and routes are unchanged.
   const agentCards: AgentCard[] = [
     {
       id: "01",
       title: t('services.agentHiring'),
       hoverGlow: "hover:border-blue-400/80 hover:shadow-[0_10px_25px_-5px_rgba(37,99,235,0.22),0_4px_10px_-3px_rgba(37,99,235,0.15)] focus-within:border-blue-400 focus-within:shadow-[0_10px_25px_-5px_rgba(37,99,235,0.22)] active:shadow-[0_4px_12px_-2px_rgba(37,99,235,0.2)]",
+    },
+    {
+      id: "07",
+      title: t('services.agentMaintenance'),
+      hoverGlow: "hover:border-rose-400/80 hover:shadow-[0_10px_25px_-5px_rgba(244,63,94,0.22),0_4px_10px_-3px_rgba(244,63,94,0.15)] focus-within:border-rose-400 focus-within:shadow-[0_10px_25px_-5px_rgba(244,63,94,0.22)] active:shadow-[0_4px_12px_-2px_rgba(244,63,94,0.2)]",
     },
     {
       id: "general-work",
@@ -118,11 +125,6 @@ export default function ServicesSection() {
       id: "06",
       title: t('services.agentTenderTracking'),
       hoverGlow: "hover:border-cyan-400/80 hover:shadow-[0_10px_25px_-5px_rgba(6,182,212,0.22),0_4px_10px_-3px_rgba(6,182,212,0.15)] focus-within:border-cyan-400 focus-within:shadow-[0_10px_25px_-5px_rgba(6,182,212,0.22)] active:shadow-[0_4px_12px_-2px_rgba(6,182,212,0.2)]",
-    },
-    {
-      id: "07",
-      title: t('services.agentMaintenance'),
-      hoverGlow: "hover:border-rose-400/80 hover:shadow-[0_10px_25px_-5px_rgba(244,63,94,0.22),0_4px_10px_-3px_rgba(244,63,94,0.15)] focus-within:border-rose-400 focus-within:shadow-[0_10px_25px_-5px_rgba(244,63,94,0.22)] active:shadow-[0_4px_12px_-2px_rgba(244,63,94,0.2)]",
     },
   ];
 

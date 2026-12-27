@@ -51,7 +51,9 @@ from app.schemas.auth import UserResponse
 from app.schemas.job import JobCreate
 from app.schemas.hiring_agent import (
     HiringAgentCandidate,
+    HiringAgentConversationList,
     HiringAgentConversationResponse,
+    HiringAgentConversationSummary,
     HiringAgentCreateRequest,
     HiringAgentDiscoveryRequest,
     HiringAgentHistoryMessage,
@@ -59,6 +61,7 @@ from app.schemas.hiring_agent import (
     HiringAgentMessageRequest,
     HiringAgentResponse,
 )
+from app.services.general_work_service import make_title
 from app.services.job_match_service import JobMatchService
 from app.services.job_service import JobNotFound, JobService
 from app.tools.shared.executor import ToolExecutor
@@ -1196,6 +1199,109 @@ class HiringAgentService:
             raise HiringAgentConversationError("JOB_NOT_SEARCHING")
         cls._persist(user, employer_id, conversation_id, revision, updated_state, next_history)
         return cls.get_conversation(user, UUID(conversation_id))
+
+    # ---- Recents (list / rename / archive) -------------------------------------------------------
+    # Reuses assistant_conversations: rows are owned by (user_id, employer_id) and marked as Hiring by
+    # structured_state.agent_kind. "Delete" sets the existing ARCHIVED status; the title lives in
+    # structured_state.title (state is always carried forward with {**state}). No schema change.
+
+    RECENTS_LIMIT = 100
+
+    @staticmethod
+    def _summary_title(state: dict[str, Any], history: list[Any]) -> str:
+        stored = state.get("title")
+        if isinstance(stored, str) and stored.strip():
+            return stored.strip()
+        first_user = next(
+            (item.get("content") for item in history if isinstance(item, dict) and item.get("role") == "user"),
+            "",
+        )
+        return make_title(str(first_user or ""))
+
+    @classmethod
+    def list_conversations(cls, user: UserResponse) -> HiringAgentConversationList:
+        employer = JobService._employer_profile(user)
+        response = (
+            supabase.table("assistant_conversations")
+            .select("id,structured_state,history,updated_at,created_job_id")
+            .eq("user_id", user.id)
+            .eq("employer_id", str(employer["id"]))
+            .eq("status", "ACTIVE")
+            .order("updated_at", desc=True)
+            .limit(cls.RECENTS_LIMIT)
+            .execute()
+        )
+        summaries: list[HiringAgentConversationSummary] = []
+        for row in getattr(response, "data", None) or []:
+            state = row.get("structured_state") or {}
+            history = row.get("history") or []
+            # Only Hiring conversations, and only ones with at least one message.
+            if state.get("agent_kind") != AGENT_KIND or not history:
+                continue
+            summaries.append(HiringAgentConversationSummary(
+                conversation_id=str(row["id"]),
+                title=cls._summary_title(state, history),
+                updated_at=str(row.get("updated_at") or ""),
+                job_id=str(state["job_id"]) if state.get("job_id") else None,
+                created_job_id=str(state.get("created_job_id") or row.get("created_job_id") or "") or None,
+            ))
+        return HiringAgentConversationList(conversations=summaries)
+
+    @classmethod
+    def _owned_hiring_row(cls, user: UserResponse, conversation_id: UUID) -> tuple[str, dict[str, Any]]:
+        employer = JobService._employer_profile(user)
+        employer_id = str(employer["id"])
+        response = (
+            supabase.table("assistant_conversations")
+            .select("id,structured_state,history,status,revision,updated_at")
+            .eq("id", str(conversation_id))
+            .eq("user_id", user.id)
+            .eq("employer_id", employer_id)
+            .execute()
+        )
+        row = cls._row(response)
+        if not row or (row.get("structured_state") or {}).get("agent_kind") != AGENT_KIND or row.get("status") != "ACTIVE":
+            raise HiringAgentConversationError("CONVERSATION_NOT_FOUND")
+        return employer_id, row
+
+    @classmethod
+    def rename_conversation(cls, user: UserResponse, conversation_id: UUID, title: str) -> HiringAgentConversationSummary:
+        # Optimistic on revision so a concurrent message save can't silently drop the title.
+        for _attempt in range(2):
+            employer_id, row = cls._owned_hiring_row(user, conversation_id)
+            state = row.get("structured_state") or {}
+            revision = int(row.get("revision") or 0)
+            updated = (
+                supabase.table("assistant_conversations")
+                .update({"structured_state": {**state, "title": title}, "revision": revision + 1})
+                .eq("id", str(conversation_id))
+                .eq("user_id", user.id)
+                .eq("employer_id", employer_id)
+                .eq("revision", revision)
+                .execute()
+            )
+            saved = cls._row(updated)
+            if saved:
+                return HiringAgentConversationSummary(
+                    conversation_id=str(conversation_id),
+                    title=title,
+                    updated_at=str(saved.get("updated_at") or row.get("updated_at") or ""),
+                    job_id=str(state["job_id"]) if state.get("job_id") else None,
+                    created_job_id=str(state["created_job_id"]) if state.get("created_job_id") else None,
+                )
+        raise HiringAgentConversationError("STALE_ASSISTANT_STATE")
+
+    @classmethod
+    def archive_conversation(cls, user: UserResponse, conversation_id: UUID) -> None:
+        employer_id, _row = cls._owned_hiring_row(user, conversation_id)
+        (
+            supabase.table("assistant_conversations")
+            .update({"status": "ARCHIVED"})
+            .eq("id", str(conversation_id))
+            .eq("user_id", user.id)
+            .eq("employer_id", employer_id)
+            .execute()
+        )
 
     @classmethod
     def get_conversation(

@@ -107,6 +107,13 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   matches render below the messages; "Candidates for a job…" picker replaces "Draft a new job";
   worksite + Connectors sit in the composer). Summary cards stay 3-up and compact on phones;
   subscription status is green (active/trial), red (payment required) or neutral.
+  Recents (2026-12-27): the employer dashboard sidebar lists saved Hiring AI conversations
+  (`components/hiring/HiringRecentChats.tsx`, General Work's RenameDialog/ConfirmDialog/groupByDate).
+  Backend: `GET/PATCH/DELETE /api/v1/jobs/assistant/agent/{conversations|id}` on the existing
+  `assistant_conversations` table (own user + employer, `agent_kind=hiring_agent`, ACTIVE, has
+  messages); title = `structured_state.title` or General Work `make_title(first message)`; delete =
+  status ARCHIVED. No schema change. Homepage: "Industrial Maintenance" card is now "Robogent"
+  (id 07, route /industrial-maintenance unchanged), placed second after Hiring.
   Worker sidebar unchanged; mobile app not yet updated to match.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,

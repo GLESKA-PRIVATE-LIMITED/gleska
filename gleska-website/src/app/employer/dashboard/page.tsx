@@ -35,6 +35,8 @@ import { getLocationErrorMessage, watchBrowserLocation } from "@/lib/location";
 
 import LocationPicker, { LocationSelection } from "@/components/LocationPicker";
 import AccountManagementShell, { formatEmployerType } from "@/components/AccountManagementShell";
+import HiringRecentChats from "@/components/hiring/HiringRecentChats";
+import { hiringAgentApi, type HiringConversationSummary } from "@/lib/hiring-agent-api";
 
 const JOB_FORM_COPY = {
   titleRequired: "Job Title is required.", titleTooLong: "Job Title cannot exceed 120 characters.",
@@ -333,6 +335,32 @@ export default function EmployerDashboard() {
   const [createJobTab, setCreateJobTab] = React.useState<"ai" | "manual">("ai");
   const [hiringConversationId, setHiringConversationId] = React.useState<string | null>(null);
   const [hiringStateRevision, setHiringStateRevision] = React.useState(0);
+  const [hiringRecents, setHiringRecents] = React.useState<HiringConversationSummary[]>([]);
+  const [hiringRecentsLoading, setHiringRecentsLoading] = React.useState(true);
+  const [hiringRecentsError, setHiringRecentsError] = React.useState("");
+  const [hiringRecentsReloadToken, setHiringRecentsReloadToken] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!user?.id || user.role !== "EMPLOYER") return;
+    let active = true;
+    // Refreshes after every saved exchange (revision / conversation change) so titles and order stay current.
+    hiringAgentApi.listConversations()
+      .then((items) => {
+        if (!active) return;
+        setHiringRecents(items);
+        setHiringRecentsError("");
+      })
+      .catch(() => {
+        if (active) setHiringRecentsError("Couldn't load recent chats.");
+      })
+      .finally(() => {
+        if (active) setHiringRecentsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, user?.role, hiringConversationId, hiringStateRevision, hiringRecentsReloadToken]);
+
   const [hiringJobId, setHiringJobId] = React.useState("");
   const [hiringSelectedJobSiteId, setHiringSelectedJobSiteId] = React.useState("");
   const [hiringHistory, setHiringHistory] = React.useState<HiringAgentMessage[]>([
@@ -1270,6 +1298,31 @@ export default function EmployerDashboard() {
     }
   }
 
+  // ---- Recents: saved Hiring conversations (server-side, per user + business) ----------------------
+  const openHiringRecent = (conversationId: string) => {
+    if (hiringSendInFlightRef.current || isHiringConversationLoading) return;
+    if (conversationId !== hiringConversationId) {
+      if (user?.id) window.localStorage.setItem(`gleska_hiring_agent_conversation:${user.id}`, conversationId);
+      // Restores history, draft, worksite, job scope and submission state. Nothing is re-submitted:
+      // a created job's conversation comes back without a confirmation token.
+      void loadHiringConversation(conversationId);
+    }
+    setCreateJobTab("ai");
+  };
+
+  const renameHiringRecent = async (conversationId: string, title: string) => {
+    const updated = await hiringAgentApi.renameConversation(conversationId, title);
+    setHiringRecents((current) => current.map((item) => item.conversation_id === conversationId ? { ...item, title: updated.title } : item));
+    // Rename bumps the conversation revision; reload the open one so the next message isn't rejected as stale.
+    if (conversationId === hiringConversationId) void loadHiringConversation(conversationId, hiringJobId);
+  };
+
+  const deleteHiringRecent = async (conversationId: string) => {
+    await hiringAgentApi.deleteConversation(conversationId);
+    setHiringRecents((current) => current.filter((item) => item.conversation_id !== conversationId));
+    if (conversationId === hiringConversationId) startNewHiringConversation();
+  };
+
   const startNewHiringConversation = () => {
     if (hiringSendInFlightRef.current || isHiringConversationLoading) return;
     if (user?.id) {
@@ -1856,6 +1909,26 @@ export default function EmployerDashboard() {
       profilePhotoUrl={displayedProfilePhotoUrl}
       onPostJob={scrollToAssistant}
       onLogout={() => void logout()}
+      sidebarSection={({ collapsed, closeMobile, expandSidebar }) => (
+        <HiringRecentChats
+          conversations={hiringRecents}
+          loading={hiringRecentsLoading}
+          error={hiringRecentsError}
+          activeConversationId={hiringConversationId}
+          collapsed={collapsed}
+          onExpand={expandSidebar}
+          onSelect={(conversationId) => {
+            closeMobile();
+            openHiringRecent(conversationId);
+          }}
+          onRename={renameHiringRecent}
+          onDelete={deleteHiringRecent}
+          onRetry={() => {
+            setHiringRecentsLoading(true);
+            setHiringRecentsReloadToken((current) => current + 1);
+          }}
+        />
+      )}
     >
       <div className="flex-1 min-w-0">
         <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-12">

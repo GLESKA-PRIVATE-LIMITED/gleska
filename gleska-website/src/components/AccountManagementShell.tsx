@@ -34,6 +34,11 @@ interface AccountManagementShellProps {
   profilePhotoUrl?: string | null;
   onPostJob?: () => void;
   onLogout: () => void | Promise<void>;
+  /**
+   * Optional page-specific sidebar section rendered below the navigation (e.g. the Hiring
+   * dashboard's Recents). It gets the remaining height and should scroll on its own.
+   */
+  sidebarSection?: (context: { collapsed: boolean; mobile: boolean; closeMobile: () => void; expandSidebar: () => void }) => React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -55,6 +60,7 @@ export default function AccountManagementShell({
   profilePhotoUrl,
   onPostJob,
   onLogout,
+  sidebarSection,
   children,
 }: AccountManagementShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
@@ -332,7 +338,7 @@ export default function AccountManagementShell({
   // Bottom section for desktop sidebar
   const renderDesktopBottom = () => {
     return (
-      <div className="relative border-t border-slate-200 pt-4 dark:border-slate-800">
+      <div className="relative mt-auto border-t border-slate-200 pt-4 dark:border-slate-800">
         {renderProfileIdentity()}
         {!employer && renderAccountActions()}
       </div>
@@ -342,7 +348,7 @@ export default function AccountManagementShell({
   // Bottom section for mobile drawer
   const renderMobileBottom = () => {
     return (
-      <div className="relative border-t border-slate-200 pt-4 dark:border-slate-800">
+      <div className="relative mt-auto border-t border-slate-200 pt-4 dark:border-slate-800">
         {renderProfileIdentity(true)}
         {!employer && renderAccountActions(true)}
       </div>
@@ -385,6 +391,11 @@ export default function AccountManagementShell({
           </div>
           <nav>{renderLinks()}</nav>
         </div>
+        {sidebarSection && (
+          <div className="mt-4 flex min-h-0 flex-1 flex-col">
+            {sidebarSection({ collapsed: !isSidebarOpen, mobile: false, closeMobile, expandSidebar: () => setIsSidebarOpen(true) })}
+          </div>
+        )}
         {renderDesktopBottom()}
       </aside>
 
@@ -453,6 +464,11 @@ export default function AccountManagementShell({
                 </div>
                 <nav>{renderLinks(true)}</nav>
               </div>
+              {sidebarSection && (
+                <div className="mt-4 flex min-h-0 flex-1 flex-col">
+                  {sidebarSection({ collapsed: false, mobile: true, closeMobile, expandSidebar: () => undefined })}
+                </div>
+              )}
               {renderMobileBottom()}
             </div>
           </div>

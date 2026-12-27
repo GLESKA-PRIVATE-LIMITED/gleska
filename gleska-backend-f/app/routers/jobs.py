@@ -11,7 +11,7 @@ from app.schemas.auth import UserResponse
 from app.schemas.job import JobCreate, JobDetailsResponse, JobMatchAcceptRequest, JobMatchAcceptResponse, JobMatchRejectResponse, JobMatchSummary, JobMatchesResponse, JobResponse, WorkerContactResponse
 from app.schemas.job_extraction import JobExtractionRequest, JobExtractionResponse
 from app.schemas.job_assistant import JobAssistantCreateRequest, JobAssistantMessageRequest, JobAssistantResponse, JobAssistantStateUpdateRequest, JobAssistantStateUpdateResponse
-from app.schemas.hiring_agent import HiringAgentConversationResponse, HiringAgentCreateRequest, HiringAgentDiscoveryRequest, HiringAgentMessageRequest, HiringAgentResponse
+from app.schemas.hiring_agent import HiringAgentConversationList, HiringAgentConversationRename, HiringAgentConversationResponse, HiringAgentConversationSummary, HiringAgentCreateRequest, HiringAgentDiscoveryRequest, HiringAgentMessageRequest, HiringAgentResponse
 from app.services.job_assistant_service import JobAssistantService
 from app.services.hiring_agent_service import HiringAgentConversationError, HiringAgentService
 from app.services.job_service import JobLifecycleError, JobNotFound, JobPaymentRequired, JobService
@@ -132,6 +132,51 @@ async def discover_hiring_agent_candidates(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="HIRING_AGENT_DISCOVERY_FAILED",
         ) from exc
+
+
+# Recents for the Hiring dashboard. Declared before "/assistant/agent/{conversation_id}" so the
+# literal path is not captured as a conversation id.
+@router.get("/assistant/agent/conversations", response_model=HiringAgentConversationList)
+async def list_hiring_agent_conversations(user: UserResponse = Depends(require_employer)):
+    try:
+        return HiringAgentService.list_conversations(user)
+    except JobNotFound as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+
+
+@router.patch("/assistant/agent/{conversation_id}", response_model=HiringAgentConversationSummary)
+async def rename_hiring_agent_conversation(
+    conversation_id: UUID,
+    payload: HiringAgentConversationRename,
+    user: UserResponse = Depends(require_employer),
+):
+    try:
+        return HiringAgentService.rename_conversation(user, conversation_id, payload.title)
+    except HiringAgentConversationError as exc:
+        code = str(exc)
+        error_status = status.HTTP_404_NOT_FOUND if code == "CONVERSATION_NOT_FOUND" else status.HTTP_409_CONFLICT
+        raise HTTPException(status_code=error_status, detail=code) from exc
+    except JobNotFound as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+
+
+@router.delete("/assistant/agent/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def archive_hiring_agent_conversation(
+    conversation_id: UUID,
+    user: UserResponse = Depends(require_employer),
+):
+    try:
+        HiringAgentService.archive_conversation(user, conversation_id)
+    except HiringAgentConversationError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except JobNotFound as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get(
