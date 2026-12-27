@@ -118,6 +118,13 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   (`components/landing/faq-robot/`: `robotScene.ts` lazy-loaded after idle, `FaqRobot.tsx` button +
   static SVG fallback for no-WebGL / while loading). It opens the same FAQ drawer
   (`ContactUsSection`). Paused when the tab is hidden; still frame for prefers-reduced-motion.
+  Find Workers (2026-12-27): "Create Job" is now "Find Workers"; Manual Form has no Job Title —
+  Worker Type (`trade_id`, required) is also sent as `title`; submit = "Search Workers" (ref guard
+  against double submit); one worksite selector per mode; AI chat header shows only New Chat;
+  composer = worksite · "+" menu (photos/videos/files = existing upload types, Connectors) ·
+  message · mic · send. Wages stay per-day until the wage-period backend change is approved.
+  Sidebar "Workers" is labelled "Employee History" (route /employer/workers); Attendance opens
+  with Present/Late/Absent cards, "Search Employees", Mark attendance beside Filter.
   Worker sidebar unchanged; mobile app not yet updated to match.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,

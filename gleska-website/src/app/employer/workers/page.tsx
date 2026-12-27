@@ -145,7 +145,7 @@ function WorkerContact({ jobId, workerProfileId }: { jobId: string; workerProfil
         </div>
       ) : (
         <div className="mt-2">
-          <button type="button" onClick={() => void reveal()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+          <button type="button" onClick={() => void reveal()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg btn-mono border px-3 py-2 text-sm font-semibold disabled:opacity-60">
             {loading ? <Loader2 size={15} className="animate-spin" /> : <Phone size={15} />} Show contact
           </button>
           {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
@@ -237,17 +237,11 @@ export default function EmployerWorkersPage() {
       profileHref="/employer/company-profile"
       onLogout={() => void logout()}
     >
-      <main className="min-h-screen px-4 py-8 text-slate-900 dark:text-slate-100 sm:px-6 sm:py-12">
+      <main className="min-h-screen px-4 py-5 text-slate-900 dark:text-slate-100 sm:px-6 sm:py-6">
         <div className="mx-auto max-w-7xl">
-          <header className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">Employer workspace</p>
-              <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">Work history</h1>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Workers engaged through your jobs and their recorded work details.</p>
-            </div>
-          </header>
+          <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Employee History</h1>
 
-          <form onSubmit={submitFilters} className="mb-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <form onSubmit={submitFilters} className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_11rem_9rem_9rem_auto] lg:items-end">
               <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Search workers
@@ -256,7 +250,7 @@ export default function EmployerWorkersPage() {
               <label className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Trade<input value={filters.trade} onChange={(event) => updateFilter("trade", event.target.value)} placeholder="e.g. Electrician" className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none ring-blue-500 focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-white lg:w-44" /></label>
               <label className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">City<input value={filters.city} onChange={(event) => updateFilter("city", event.target.value)} placeholder="City" className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none ring-blue-500 focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-white lg:w-36" /></label>
               <label className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Availability<select value={filters.availability} onChange={(event) => updateFilter("availability", event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none ring-blue-500 focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-white lg:w-36"><option value="">Any status</option><option value="AVAILABLE">Available</option><option value="ON_JOB">On job</option><option value="OFFLINE">Offline</option></select></label>
-              <button type="submit" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"><SlidersHorizontal size={16} /> Apply filters</button>
+              <button type="submit" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl btn-mono border px-5 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"><SlidersHorizontal size={16} /> Apply filters</button>
             </div>
             <button type="button" onClick={() => setShowMoreFilters((open) => !open)} aria-expanded={showMoreFilters} className="mt-4 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white">{showMoreFilters ? "Hide filters" : "More filters"}</button>
             {showMoreFilters && <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

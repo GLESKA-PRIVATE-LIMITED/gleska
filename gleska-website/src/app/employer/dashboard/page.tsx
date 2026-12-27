@@ -13,7 +13,6 @@ import {
   Trash2,
   X,
   ArrowRight,
-  ChevronRight,
   ChevronDown,
   RotateCcw,
   Eye,
@@ -25,6 +24,9 @@ import {
   Mic,
   MicOff,
   Plug,
+  ArrowUp,
+  Image as ImageIcon,
+  Video,
   AlertCircle,
   MinusCircle,
 } from "lucide-react";
@@ -39,25 +41,25 @@ import HiringRecentChats from "@/components/hiring/HiringRecentChats";
 import { hiringAgentApi, type HiringConversationSummary } from "@/lib/hiring-agent-api";
 
 const JOB_FORM_COPY = {
-  titleRequired: "Job Title is required.", titleTooLong: "Job Title cannot exceed 120 characters.",
+  titleRequired: "Worker Type is required.", titleTooLong: "Worker Type cannot exceed 120 characters.",
   workersRequired: "Workers Needed is required.", workersMin: "Workers Needed must be at least 1.", workersMax: "Workers Needed cannot exceed 1,000.",
   wageRequired: "Daily Wage is required.", wageValid: "Please enter a valid daily wage.",
   durationRequired: "Work Duration is required.", durationRange: "Work duration must be between 1 and 365 days.",
   timingRequired: "Daily Timing is required.",
   experienceRequiredErr: "Min Experience is required.", experienceRange: "Minimum experience must be 0 (no experience) or at least 1 year.",
   siteRequired: "Work Site is required.", skillAlreadyAdded: "Skill already added.",
-  createJobTitle: "Create Job", ready: "Ready to create", incomplete: "Incomplete",
-  jobDetailsTitle: "Job Details", role: "Job Title", rolePlaceholder: "Job title",
+  createJobTitle: "Find Workers", ready: "Ready to search", incomplete: "Incomplete",
+  jobDetailsTitle: "Worker Requirements", role: "Worker Type", rolePlaceholder: "e.g. Electrician, CNC Operator, Welder, Helper",
   workers: "Workers Needed", workersPlaceholder: "Number of workers",
-  wage: "Daily Wage", wagePlaceholder: "Daily wage", perDay: "/ day",
+  wage: "Wages", wagePlaceholder: "Amount", perDay: "/ day",
   workDetailsTitle: "Work Details", duration: "Work Duration", durationPlaceholder: "Duration",
   unitDays: "Days", unitMonths: "Months", unitYears: "Years",
-  timing: "Daily Timing", timingPlaceholder: "Working hours",
+  timing: "Working Hours", timingPlaceholder: "e.g. 9 AM – 6 PM",
   experience: "Min Experience", noExperience: "No experience required (Fresher)", experiencePlaceholder: "Experience",
   site: "Work Site", notSelected: "Not selected", selectSite: "Select site", changeSite: "Change site",
   skills: "Required Skills", optional: "Optional", removeSkill: "Remove skill", noSkillsAdded: "No skills added",
   skillsPlaceholder: "Add a skill", addSkill: "+ Add",
-  creating: "Creating job...", createJobBtn: "Create Job", pleaseComplete: "Please complete:", complete: "Complete all requirements to create job",
+  creating: "Searching workers...", createJobBtn: "Search Workers", pleaseComplete: "Please complete:", complete: "Complete all requirements to search workers",
 } as const;
 
 declare global {
@@ -286,7 +288,6 @@ export default function EmployerDashboard() {
   const [hiringAgentInput, setHiringAgentInput] = React.useState("");
   const [hiringAttachedFiles, setHiringAttachedFiles] = React.useState<File[]>([]);
   const [isVoiceRecording, setIsVoiceRecording] = React.useState(false);
-  const hiringFileInputRef = React.useRef<HTMLInputElement>(null);
   // Set while the attach-file dialog is open. Opening it blurs the window and closing it
   // refocuses it, which would otherwise fire the focus refresh below and remount the composer
   // just as the file is chosen — dropping the input's change event (no file ever attaches).
@@ -294,6 +295,35 @@ export default function EmployerDashboard() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const speechRecognitionRef = React.useRef<any>(null);
   const [isJobSaving, setIsJobSaving] = React.useState(false);
+  const manualSubmitInFlightRef = React.useRef(false);
+  const [isHiringPlusMenuOpen, setIsHiringPlusMenuOpen] = React.useState(false);
+  const hiringPlusMenuRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!isHiringPlusMenuOpen) return;
+    const first = hiringPlusMenuRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
+    first?.focus();
+    const onPointer = (event: MouseEvent | TouchEvent) => {
+      if (!hiringPlusMenuRef.current?.contains(event.target as Node)) setIsHiringPlusMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsHiringPlusMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("touchstart", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("touchstart", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isHiringPlusMenuOpen]);
+  const onHiringPlusMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    event.preventDefault();
+    items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+  };
   const [isWorkSiteModalOpen, setIsWorkSiteModalOpen] = React.useState(false);
   const [workSiteModalMode, setWorkSiteModalMode] = React.useState<WorkSiteModalMode>(null);
   const [selectedJobSiteId, setSelectedJobSiteId] = React.useState("");
@@ -500,12 +530,12 @@ export default function EmployerDashboard() {
   ): Record<string, string> => {
     const errors: Record<string, string> = {};
 
-    // 1. Job Title (1..120 chars, normalized)
-    const trimmedTitle = state.title?.trim();
-    if (!trimmedTitle) {
-      errors.title = jobFormCopy.titleRequired;
-    } else if (trimmedTitle.length > 120) {
-      errors.title = jobFormCopy.titleTooLong;
+    // 1. Worker Type (required, 1..120 chars). The job title sent to the API is derived from it.
+    const trimmedType = state.trade_id?.trim();
+    if (!trimmedType) {
+      errors.trade_id = jobFormCopy.titleRequired;
+    } else if (trimmedType.length > 120) {
+      errors.trade_id = jobFormCopy.titleTooLong;
     }
 
     // 2. Workers Needed (1..1000)
@@ -661,7 +691,7 @@ export default function EmployerDashboard() {
     const errors = validateManualJobForm(manualJobState, durationUnit, experienceUnit, durationInputValue, experienceInputValue);
     setFormErrors(errors);
     setTouchedFields({
-      title: true,
+      trade_id: true,
       headcount_required: true,
       max_daily_salary: true,
       work_duration_days: true,
@@ -686,14 +716,17 @@ export default function EmployerDashboard() {
       return;
     }
 
-    if (isJobSaving) return;
+    // Ref guard: state updates are async, so a fast double click could otherwise submit twice.
+    if (isJobSaving || manualSubmitInFlightRef.current) return;
+    manualSubmitInFlightRef.current = true;
     setIsJobSaving(true);
 
     try {
       const payload = {
         job_site_id: manualJobState.job_site_id!,
-        title: manualJobState.title!.trim(),
-        trade_id: manualJobState.trade_id?.trim() || null,
+        // The API still requires a title; it is the Worker Type (single input for the employer).
+        title: manualJobState.trade_id!.trim(),
+        trade_id: manualJobState.trade_id!.trim(),
         headcount_required: Number(manualJobState.headcount_required),
         max_daily_salary: Number(manualJobState.max_daily_salary),
         work_duration_days: Number(manualJobState.work_duration_days),
@@ -727,6 +760,7 @@ export default function EmployerDashboard() {
       const message = err.response?.data?.detail || "Unable to create job";
       toast.error(message);
     } finally {
+      manualSubmitInFlightRef.current = false;
       setIsJobSaving(false);
     }
   };
@@ -1367,6 +1401,7 @@ export default function EmployerDashboard() {
     setManualJobState((prev) => ({
       ...prev,
       title: hiringJobDraft.title || prev.title,
+      trade_id: hiringJobDraft.trade_id || prev.trade_id || hiringJobDraft.title || null,
       headcount_required: hiringJobDraft.headcount_required ?? prev.headcount_required,
       max_daily_salary: hiringJobDraft.max_daily_salary ?? prev.max_daily_salary,
       work_duration_days: hiringJobDraft.work_duration_days ?? prev.work_duration_days,
@@ -1535,6 +1570,12 @@ export default function EmployerDashboard() {
   };
 
   const HIRING_ACCEPTED_FILE_TYPES = ".pdf,.png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.xlsx,.xls,.csv,.pptx,.ppt,.doc,.docx,.txt";
+  // "+" menu entries — subsets of the types the assistant upload already accepts.
+  const HIRING_UPLOAD_OPTIONS = [
+    { key: "photos", label: "Upload photos", accept: ".png,.jpg,.jpeg,.gif,.webp", icon: ImageIcon },
+    { key: "videos", label: "Upload videos", accept: ".mp4,.mov,.webm", icon: Video },
+    { key: "files", label: "Attach files", accept: HIRING_ACCEPTED_FILE_TYPES, icon: Paperclip },
+  ];
 
   const handleHiringFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     fileDialogOpenRef.current = false;
@@ -1543,7 +1584,7 @@ export default function EmployerDashboard() {
     const selected = Array.from(event.target.files ?? []);
     if (selected.length === 0) return;
     setHiringAttachedFiles((prev) => [...prev, ...selected]);
-    if (hiringFileInputRef.current) hiringFileInputRef.current.value = "";
+    event.target.value = "";
   };
 
   const removeHiringAttachedFile = (index: number) => {
@@ -2046,18 +2087,7 @@ export default function EmployerDashboard() {
                     </span>
                   )}
 
-                  {/* Job Site pill */}
-                  {createJobTab === "manual" && <button
-                    type="button"
-                    onClick={handleOpenJobSiteSelector}
-                    className="group flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-blue-700 transition hover:bg-blue-100 active:scale-95 cursor-pointer dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/60"
-                  >
-                    <MapPin size={14} className="shrink-0" />
-                    <span className="max-w-[140px] truncate text-xs font-semibold">
-                      {selectedJobSite?.name || "Select job site"}
-                    </span>
-                    <ChevronRight size={13} className="shrink-0 opacity-60 group-hover:translate-x-0.5 transition-transform" />
-                  </button>}
+
                 </div>
               </div>
 
@@ -2073,16 +2103,7 @@ export default function EmployerDashboard() {
                     conversation (review card below the messages), so no separate preview panel is needed. */}
                 <section className="flex h-[480px] sm:h-[560px] lg:h-[620px] min-h-0 flex-col rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                   {/* Header: title + status on the left; job scope (only when there are searching jobs) and New Chat on the right */}
-                  <div className="flex flex-none flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5 dark:border-slate-800">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                        AI Assistant
-                      </h3>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Active
-                      </span>
-                    </div>
+                  <div className="flex flex-none flex-wrap items-center justify-end gap-2 border-b border-slate-100 px-3 py-2 sm:px-4 dark:border-slate-800">
                     <div className="flex min-w-0 items-center gap-2">
                       {(hiringEligibleJobs.length > 0 || hiringJobId) && (
                         <select
@@ -2453,92 +2474,128 @@ export default function EmployerDashboard() {
                             </div>
                           )}
                       <form
-                        className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-2 transition focus-within:border-slate-400 xl:flex-row xl:items-center dark:border-slate-700 dark:bg-slate-800/70"
+                        className="flex flex-wrap items-center gap-1.5 sm:gap-2"
                         onSubmit={(event) => {
                           event.preventDefault();
                           void handleSendHiringAgentMessage();
                           setHiringAttachedFiles([]);
                         }}
                       >
-                        <div className="flex min-w-0 shrink-0 items-center gap-2">
-                          <div className="relative flex min-w-0 items-center">
-                            <MapPin size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 text-white" />
-                            <select
-                              value={hiringSelectedJobSiteId}
-                              disabled={isHiringAgentSending || isHiringConversationLoading}
-                              onChange={(event) => {
-                                const siteId = event.target.value;
-                                setHiringSelectedJobSiteId(siteId);
-                                const site = jobSites.find((s) => s.id === siteId);
-                                if (site) {
-                                  setSelectedJobSiteId(site.id);
-                                  setSelectedJobSite(site);
-                                  setManualJobState((prev) => ({
-                                    ...prev,
-                                    job_site_id: site.id,
-                                    job_site_name: site.name,
-                                  }));
-                                }
-                              }}
-                              aria-label="Select Work Site"
-                              className="btn-mono h-9 w-[150px] sm:w-[170px] appearance-none truncate rounded-xl border pl-8 pr-7 text-[13px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:opacity-50 cursor-pointer"
-                            >
-                              <option value="">Select worksite</option>
-                              {jobSites.map((site) => (
-                                <option key={site.id} value={site.id}>{site.name}</option>
-                              ))}
-                            </select>
-                            <ChevronDown size={13} aria-hidden="true" className="pointer-events-none absolute right-2.5 text-white" />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => router.push("/employer/connectors")}
-                            className="btn-mono inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition active:scale-95 cursor-pointer"
-                            title="Manage AI connectors"
+                        {/* Worksite: outside the message box. Icon-only on phones (native picker still opens). */}
+                        <div className="relative flex shrink-0 items-center" title={jobSites.find((site) => site.id === hiringSelectedJobSiteId)?.name || "Select worksite"}>
+                          <MapPin size={15} aria-hidden="true" className="pointer-events-none absolute left-2.5 text-white sm:left-2.5" />
+                          <select
+                            value={hiringSelectedJobSiteId}
+                            disabled={isHiringAgentSending || isHiringConversationLoading}
+                            onChange={(event) => {
+                              const siteId = event.target.value;
+                              setHiringSelectedJobSiteId(siteId);
+                              const site = jobSites.find((s) => s.id === siteId);
+                              if (site) {
+                                setSelectedJobSiteId(site.id);
+                                setSelectedJobSite(site);
+                                setManualJobState((prev) => ({
+                                  ...prev,
+                                  job_site_id: site.id,
+                                  job_site_name: site.name,
+                                }));
+                              }
+                            }}
+                            aria-label="Select Work Site"
+                            className="btn-mono h-10 w-10 appearance-none truncate rounded-xl border pl-9 text-transparent transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:opacity-50 cursor-pointer sm:w-[150px] sm:pl-8 sm:pr-7 sm:text-[13px] sm:font-semibold sm:text-white md:w-[170px]"
                           >
-                            <Plug size={14} aria-hidden="true" />
-                            <span>Connectors</span>
-                          </button>
+                            <option value="">Select worksite</option>
+                            {jobSites.map((site) => (
+                              <option key={site.id} value={site.id}>{site.name}</option>
+                            ))}
+                          </select>
+                          <ChevronDown size={13} aria-hidden="true" className="pointer-events-none absolute right-2.5 hidden text-white sm:block" />
                         </div>
 
-                        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl bg-white px-1 dark:bg-slate-900">
-                            <label
-                              onClick={() => { fileDialogOpenRef.current = true; }}
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 ${
-                                isHiringAgentSending || isHiringConversationLoading
-                                  ? "opacity-40 cursor-not-allowed pointer-events-none"
-                                  : "cursor-pointer"
-                              }`}
-                              title="Attach files (PDF, images, videos, documents)"
-                              aria-label="Attach files"
-                            >
-                              <input
-                                ref={hiringFileInputRef}
-                                type="file"
-                                multiple
-                                accept={HIRING_ACCEPTED_FILE_TYPES}
-                                onChange={handleHiringFileSelect}
-                                disabled={isHiringAgentSending || isHiringConversationLoading}
-                                className="sr-only"
-                              />
-                              <Paperclip size={15} />
-                            </label>
-
-                          <input
-                            value={hiringAgentInput}
+                        {/* "+" menu: photos, videos, files (existing upload) and Connectors */}
+                        <div className="relative shrink-0" ref={hiringPlusMenuRef}>
+                          <button
+                            type="button"
+                            onClick={() => setIsHiringPlusMenuOpen((open) => !open)}
                             disabled={isHiringAgentSending || isHiringConversationLoading}
-                            onChange={(event) => setHiringAgentInput(event.target.value)}
-                            placeholder="Describe a job, workers needed, wage, or timing..."
-                            aria-label="Message the AI Assistant"
-                            className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
-                          />
+                            aria-haspopup="menu"
+                            aria-expanded={isHiringPlusMenuOpen}
+                            aria-label="Add attachments or connectors"
+                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                          >
+                            <Plus size={18} />
+                          </button>
+                          {isHiringPlusMenuOpen && (
+                            <div
+                              role="menu"
+                              aria-label="Add to message"
+                              onKeyDown={onHiringPlusMenuKeyDown}
+                              className="absolute bottom-full left-0 z-30 mb-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                            >
+                              {HIRING_UPLOAD_OPTIONS.map((option) => (
+                                <label
+                                  key={option.key}
+                                  role="menuitem"
+                                  tabIndex={0}
+                                  onClick={() => { fileDialogOpenRef.current = true; }}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter" || event.key === " ") {
+                                      event.preventDefault();
+                                      fileDialogOpenRef.current = true;
+                                      event.currentTarget.querySelector("input")?.click();
+                                    }
+                                  }}
+                                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:text-slate-100 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+                                >
+                                  <input
+                                    type="file"
+                                    multiple
+                                    accept={option.accept}
+                                    onChange={(event) => {
+                                      handleHiringFileSelect(event);
+                                      setIsHiringPlusMenuOpen(false);
+                                    }}
+                                    className="sr-only"
+                                    tabIndex={-1}
+                                  />
+                                  <option.icon size={16} aria-hidden="true" className="shrink-0 text-slate-500" />
+                                  {option.label}
+                                </label>
+                              ))}
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setIsHiringPlusMenuOpen(false);
+                                  router.push("/employer/connectors");
+                                }}
+                                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:text-slate-100 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+                              >
+                                <Plug size={16} aria-hidden="true" className="shrink-0 text-slate-500" />
+                                Connectors
+                              </button>
+                            </div>
+                          )}
+                        </div>
 
-                            {/* Voice input button */}
+                        {/* Independent message box + voice + send. The group drops onto its own row when
+                            fewer than ~16rem would be left for typing. */}
+                        <div className="flex min-w-[min(100%,16rem)] flex-1 items-center gap-1.5 sm:gap-2">
+                        <input
+                          value={hiringAgentInput}
+                          disabled={isHiringAgentSending || isHiringConversationLoading}
+                          onChange={(event) => setHiringAgentInput(event.target.value)}
+                          placeholder="Describe the workers you need..."
+                          aria-label="Message the AI Assistant"
+                          className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
+                        />
+
+                          {/* Voice input button */}
                             <button
                               type="button"
                               onClick={toggleVoiceRecording}
                               disabled={isHiringAgentSending || isHiringConversationLoading}
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition cursor-pointer disabled:opacity-40 ${
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition cursor-pointer disabled:opacity-40 ${
                                 isVoiceRecording
                                   ? "bg-red-100 text-red-600 animate-pulse dark:bg-red-950/40 dark:text-red-400"
                                   : "text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-950/40"
@@ -2549,15 +2606,15 @@ export default function EmployerDashboard() {
                               {isVoiceRecording ? <MicOff size={15} /> : <Mic size={15} />}
                             </button>
 
-                          {/* Send button */}
-                          <button
-                            type="submit"
-                            disabled={isHiringAgentSending || isHiringConversationLoading || (!hiringAgentInput.trim() && hiringAttachedFiles.length === 0)}
-                            className="btn-mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                            aria-label="Send message to AI Assistant"
-                          >
-                            {isHiringAgentSending ? <Loader2 size={15} className="animate-spin" /> : <ArrowRight size={15} />}
-                          </button>
+                        {/* Send (chat only; never submits a job) */}
+                        <button
+                          type="submit"
+                          disabled={isHiringAgentSending || isHiringConversationLoading || (!hiringAgentInput.trim() && hiringAttachedFiles.length === 0)}
+                          className="btn-mono flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                          aria-label="Send message to AI Assistant"
+                        >
+                          {isHiringAgentSending ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={16} />}
+                        </button>
                         </div>
                       </form>
                     </div>
@@ -2569,63 +2626,40 @@ export default function EmployerDashboard() {
               <div
                 role="tabpanel"
                 hidden={createJobTab !== "manual"}
-                className="px-5 pb-6 pt-5 sm:px-6"
+                className="px-4 pb-5 pt-4 sm:px-6"
               >
-                <form onSubmit={(e) => { e.preventDefault(); void handleCreateJobManual(); }} className="space-y-6">
+                <form onSubmit={(e) => { e.preventDefault(); void handleCreateJobManual(); }} className="space-y-5">
 
                   {/* SECTION 1: JOB DETAILS */}
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 pb-2 dark:border-slate-800">
-                      1. {jobFormCopy.jobDetailsTitle}
+                      {jobFormCopy.jobDetailsTitle}
                     </p>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-x-4">
 
-                      {/* Job Title */}
-                      <div className="sm:col-span-2 space-y-1">
-                        <label htmlFor="field-title" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          {jobFormCopy.role} <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                          id="field-title"
-                          type="text"
-                          value={manualJobState.title || ""}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setManualJobState((curr) => ({ ...curr, title: val }));
-                            if (touchedFields.title) {
-                              const errs = validateManualJobForm({ ...manualJobState, title: val }, durationUnit, experienceUnit, durationInputValue, experienceInputValue);
-                              setFormErrors((prev) => ({ ...prev, title: errs.title || "" }));
-                            }
-                          }}
-                          onBlur={() => handleFieldBlur("title")}
-                          placeholder={jobFormCopy.rolePlaceholder}
-                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
-                            touchedFields.title && currentFormErrors.title
-                              ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
-                              : "border-slate-200 dark:border-slate-700"
-                          }`}
-                        />
-                        {touchedFields.title && currentFormErrors.title && (
-                          <p className="text-xs font-medium text-rose-500">{currentFormErrors.title}</p>
-                        )}
-                      </div>
-
-                      {/* Required Trade */}
+                      {/* Worker Type (also used as the job title) */}
                       <div className="sm:col-span-2 space-y-1">
                         <label htmlFor="field-trade_id" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Required Trade
+                          {jobFormCopy.role} <span className="text-rose-500">*</span>
                         </label>
                         <input
                           id="field-trade_id"
                           type="text"
                           list="trade-options"
                           value={manualJobState.trade_id || ""}
+                          required
+                          aria-required="true"
                           onChange={(e) => {
                             const val = e.target.value;
                             setManualJobState((curr) => ({ ...curr, trade_id: val }));
                           }}
-                          placeholder="e.g. Electrician, Plumber, Mason"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800"
+                          onBlur={() => handleFieldBlur("trade_id")}
+                          placeholder={jobFormCopy.rolePlaceholder}
+                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                            touchedFields.trade_id && currentFormErrors.trade_id
+                              ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
+                              : "border-slate-200 dark:border-slate-700"
+                          }`}
                         />
                         <datalist id="trade-options">
                           <option value="Electrician" />
@@ -2641,10 +2675,13 @@ export default function EmployerDashboard() {
                           <option value="Gardener" />
                           <option value="Security Guard" />
                           <option value="Labourer" />
+                          <option value="CNC Operator" />
+                          <option value="Fitter" />
+                          <option value="Helper" />
                         </datalist>
-                        <p className="text-xs text-slate-400 dark:text-slate-500">
-                          Matching filters candidates by trade. Leave blank to use the job title.
-                        </p>
+                        {touchedFields.trade_id && currentFormErrors.trade_id && (
+                          <p className="text-xs font-medium text-rose-500">{currentFormErrors.trade_id}</p>
+                        )}
                       </div>
 
                       {/* Workers Needed */}
@@ -2668,7 +2705,7 @@ export default function EmployerDashboard() {
                           }}
                           onBlur={() => handleFieldBlur("headcount_required")}
                           placeholder={jobFormCopy.workersPlaceholder}
-                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
                             touchedFields.headcount_required && currentFormErrors.headcount_required
                               ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
                               : "border-slate-200 dark:border-slate-700"
@@ -2702,7 +2739,7 @@ export default function EmployerDashboard() {
                             }}
                             onBlur={() => handleFieldBlur("max_daily_salary")}
                             placeholder={jobFormCopy.wagePlaceholder}
-                            className={`w-full rounded-xl border bg-slate-50/50 pl-7 pr-14 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                            className={`w-full rounded-xl border bg-slate-50/50 pl-7 pr-14 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
                               touchedFields.max_daily_salary && currentFormErrors.max_daily_salary
                                 ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
                                 : "border-slate-200 dark:border-slate-700"
@@ -2718,11 +2755,11 @@ export default function EmployerDashboard() {
                   </div>
 
                   {/* SECTION 2: WORK DETAILS */}
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 pb-2 dark:border-slate-800">
-                      2. {jobFormCopy.workDetailsTitle}
+                      {jobFormCopy.workDetailsTitle}
                     </p>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-x-4">
 
                       {/* Work Duration */}
                       <div className="space-y-1">
@@ -2738,7 +2775,7 @@ export default function EmployerDashboard() {
                             onChange={(e) => handleDurationChange(e.target.value, durationUnit)}
                             onBlur={() => handleFieldBlur("work_duration_days")}
                             placeholder={jobFormCopy.durationPlaceholder}
-                            className={`flex-1 rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                            className={`min-w-0 flex-1 rounded-xl border bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
                               touchedFields.work_duration_days && currentFormErrors.work_duration_days
                                 ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
                                 : "border-slate-200 dark:border-slate-700"
@@ -2751,7 +2788,7 @@ export default function EmployerDashboard() {
                               setDurationUnit(nextUnit);
                               handleDurationChange(durationInputValue, nextUnit);
                             }}
-                            className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+                            className="shrink-0 rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-sm font-semibold text-slate-700 outline-none transition focus:border-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
                           >
                             <option value="days">{jobFormCopy.unitDays}</option>
                             <option value="months">{jobFormCopy.unitMonths}</option>
@@ -2782,7 +2819,7 @@ export default function EmployerDashboard() {
                           }}
                           onBlur={() => handleFieldBlur("work_timing")}
                           placeholder={jobFormCopy.timingPlaceholder}
-                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
                             touchedFields.work_timing && currentFormErrors.work_timing
                               ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
                               : "border-slate-200 dark:border-slate-700"
@@ -2817,7 +2854,7 @@ export default function EmployerDashboard() {
                             onChange={(e) => handleExperienceChange(e.target.value, experienceUnit)}
                             onBlur={() => handleFieldBlur("min_experience")}
                             placeholder={jobFormCopy.experiencePlaceholder}
-                            className={`flex-1 rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
+                            className={`min-w-0 flex-1 rounded-xl border bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800 ${
                               touchedFields.min_experience && currentFormErrors.min_experience
                                 ? "border-rose-300 bg-rose-50/30 dark:border-rose-800 dark:bg-rose-950/20"
                                 : "border-slate-200 dark:border-slate-700"
@@ -2830,7 +2867,7 @@ export default function EmployerDashboard() {
                               setExperienceUnit(nextUnit);
                               handleExperienceChange(experienceInputValue, nextUnit);
                             }}
-                            className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+                            className="shrink-0 rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-sm font-semibold text-slate-700 outline-none transition focus:border-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
                           >
                             <option value="years">{jobFormCopy.unitYears}</option>
                             <option value="months">{jobFormCopy.unitMonths}</option>
@@ -2928,7 +2965,7 @@ export default function EmployerDashboard() {
                               }
                             }}
                             placeholder={jobFormCopy.skillsPlaceholder}
-                            className="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800"
+                            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800"
                           />
                           <button
                             type="button"
@@ -2947,7 +2984,7 @@ export default function EmployerDashboard() {
                     <button
                       type="submit"
                       disabled={isJobSaving}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                      className="btn-mono w-full inline-flex items-center justify-center gap-2 rounded-xl border px-6 py-3 text-sm font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                     >
                       {isJobSaving ? (
                         <>
@@ -2955,10 +2992,7 @@ export default function EmployerDashboard() {
                           <span>{jobFormCopy.creating}</span>
                         </>
                       ) : (
-                        <>
-                          <Plus size={18} />
-                          <span>{jobFormCopy.createJobBtn}</span>
-                        </>
+                        <span>{jobFormCopy.createJobBtn}</span>
                       )}
                     </button>
                     {!isFormReady && (
