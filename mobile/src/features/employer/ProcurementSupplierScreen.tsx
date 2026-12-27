@@ -862,7 +862,7 @@ export default function ProcurementSupplierScreen({ section }: { section: Suppli
           <details open={!selectedCompanyId}>
             <summary><Building2 size={18} /> Create supplier company</summary>
             <p className="procurement-workspace-note">
-              Your existing GLESKA login is used. Creating a supplier company adds a supplier profile without changing your employer account.
+              Your existing GOLESKA login is used. Creating a supplier company adds a supplier profile without changing your employer account.
             </p>
             <form className="procurement-workspace-form" onSubmit={(event) => void createCompany(event)}>
               <label>Company name<input required minLength={2} maxLength={160} value={newCompanyDraft.name} onChange={(event) => setNewCompanyDraft({ ...newCompanyDraft, name: event.target.value })} /></label>
@@ -1302,7 +1302,7 @@ export default function ProcurementSupplierScreen({ section }: { section: Suppli
           {company.verification_submitted_at && <p>Submitted {new Date(company.verification_submitted_at).toLocaleString()}</p>}
           {company.verification_status === "VERIFIED" && <p className="procurement-workspace-note">This company is verified. Additional uploads and resubmission are unavailable here.</p>}
           {company.verification_status === "PENDING_REVIEW" && <p className="procurement-workspace-note">This submission is awaiting administrator review. Documents cannot be changed while it is under review.</p>}
-          {company.verification_status === "SUSPENDED" && <p className="procurement-workspace-note">Verification is suspended. Contact GLESKA support for next steps.</p>}
+          {company.verification_status === "SUSPENDED" && <p className="procurement-workspace-note">Verification is suspended. Contact GOLESKA support for next steps.</p>}
           {!loadedData.documents && <p className="procurement-workspace-empty">Verification documents could not be loaded. Retry the supplier data request.</p>}
           {loadedData.documents && documents.map((document) => <article className="procurement-workspace-card" key={document.id}>
             <div className="procurement-workspace-card-head">

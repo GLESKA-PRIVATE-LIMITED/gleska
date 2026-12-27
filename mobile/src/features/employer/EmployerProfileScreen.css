@@ -8,10 +8,10 @@
   position: relative;
   overflow: hidden;
   border-radius: 1.5rem;
-  background: linear-gradient(112deg, #1d4ed8 0%, #4338ca 52%, #0f172a 100%);
+  background: #111111;
   padding: 1.25rem;
   color: #fff;
-  box-shadow: 0 16px 34px rgb(30 64 175 / 20%);
+  box-shadow: 0 16px 34px rgb(0 0 0 / 20%);
 }
 
 .employer-profile-banner::before,
@@ -34,7 +34,7 @@
 .employer-profile-banner::after {
   bottom: -9rem;
   left: -5rem;
-  background: rgb(59 130 246 / 22%);
+  background: rgb(0 0 0 / 22%);
 }
 
 .employer-profile-banner-top,
@@ -101,7 +101,7 @@
 .employer-profile-banner-copy p {
   max-width: 38rem;
   margin: 0.45rem 0 0;
-  color: #dbeafe;
+  color: #e4e4e7;
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -121,7 +121,7 @@
   overflow: hidden;
   border: 3px solid rgb(255 255 255 / 25%);
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #4f46e5);
+  background: #27272a;
   color: #fff;
   font-size: 1.8rem;
   font-weight: 850;
@@ -153,7 +153,7 @@
   border-radius: 999px;
   background: rgb(255 255 255 / 95%);
   padding: 0 0.65rem;
-  color: #1d4ed8;
+  color: #252525;
   font-size: 0.7rem;
   font-weight: 750;
 }
@@ -184,7 +184,7 @@
   min-width: 0;
   align-items: flex-start;
   gap: 0.7rem;
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-profile-detail > div {
@@ -218,7 +218,7 @@
 }
 
 .employer-profile-summary-link:hover span:first-child {
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-profile-back-link {
@@ -226,7 +226,7 @@
   width: fit-content;
   align-items: center;
   gap: 0.4rem;
-  color: #2563eb;
+  color: #000000;
   font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
@@ -282,8 +282,8 @@
   flex: none;
   place-items: center;
   border-radius: 0.8rem;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f4f4f5;
+  color: #000000;
 }
 
 .employer-profile-edit-button {
@@ -297,13 +297,13 @@
   border-radius: 0.6rem;
   background: transparent;
   padding: 0 0.55rem;
-  color: #2563eb;
+  color: #000000;
   font-size: 0.75rem;
   font-weight: 800;
 }
 
 .employer-profile-edit-button:hover {
-  background: #eff6ff;
+  background: #f4f4f5;
 }
 
 .employer-profile-details-grid,
@@ -347,8 +347,8 @@
 
 .employer-profile-field input:focus,
 .employer-profile-field textarea:focus {
-  border-color: #3b82f6;
-  outline: 2px solid rgb(59 130 246 / 18%);
+  border-color: #27272a;
+  outline: 2px solid rgb(0 0 0 / 18%);
 }
 
 .employer-profile-field input:disabled {

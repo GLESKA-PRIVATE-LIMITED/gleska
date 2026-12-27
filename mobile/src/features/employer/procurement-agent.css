@@ -5,13 +5,13 @@
   gap: 1rem;
   padding: 1rem;
   color: #0f172a;
-  background: #eef1fb;
+  background: #e4e5e7;
 }
 
 .procurement-dashboard-shell {
   min-height: 100vh;
   min-height: 100dvh;
-  background: #eef1fb;
+  background: #e4e5e7;
   color: #0f172a;
 }
 
@@ -73,9 +73,10 @@
 
 .procurement-dashboard-brand strong {
   display: block;
-  color: #334155;
+  color: #111318;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 900;
+  letter-spacing: 0.06em;
   line-height: 1.15;
 }
 
@@ -218,7 +219,7 @@
 }
 
 .procurement-menu-item.is-active {
-  background: #2563eb;
+  background: #000000;
   color: #fff;
 }
 
@@ -252,7 +253,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: #2563eb;
+  background: #000000;
   color: #fff;
   font-weight: 700;
 }
@@ -1203,7 +1204,7 @@
 
 .dark .procurement-menu-logo,
 .dark .procurement-account-avatar {
-  background: #2563eb;
+  background: #000000;
   color: #fff;
 }
 
@@ -1667,11 +1668,11 @@
 
 .procurement-supplier-summary-card.is-blue .procurement-supplier-summary-top,
 .procurement-supplier-summary-card.is-blue .procurement-supplier-summary-icon {
-  color: #2563eb;
+  color: #000000;
 }
 
 .procurement-supplier-summary-card.is-blue .procurement-supplier-summary-icon {
-  background: #eff6ff;
+  background: #f4f4f5;
 }
 
 .procurement-supplier-summary-card.is-emerald .procurement-supplier-summary-top,
@@ -1685,11 +1686,11 @@
 
 .procurement-supplier-summary-card.is-indigo .procurement-supplier-summary-top,
 .procurement-supplier-summary-card.is-indigo .procurement-supplier-summary-icon {
-  color: #4f46e5;
+  color: #18181b;
 }
 
 .procurement-supplier-summary-card.is-indigo .procurement-supplier-summary-icon {
-  background: #eef2ff;
+  background: #f4f4f5;
 }
 
 .procurement-supplier-quick-access {
@@ -1750,8 +1751,8 @@
 }
 
 .procurement-supplier-quick-card.is-blue > span:first-child {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f4f4f5;
+  color: #000000;
 }
 
 .procurement-supplier-quick-card.is-emerald > span:first-child {
@@ -3207,7 +3208,7 @@
 }
 
 .dark .procurement-supplier-summary-card.is-blue .procurement-supplier-summary-icon {
-  background: rgb(30 58 138 / 35%);
+  background: rgb(0 0 0 / 35%);
 }
 
 .dark .procurement-supplier-summary-card.is-emerald .procurement-supplier-summary-icon {
@@ -3215,11 +3216,11 @@
 }
 
 .dark .procurement-supplier-summary-card.is-indigo .procurement-supplier-summary-icon {
-  background: rgb(49 46 129 / 35%);
+  background: rgb(0 0 0 / 35%);
 }
 
 .dark .procurement-supplier-quick-card.is-blue > span:first-child {
-  background: rgb(30 58 138 / 35%);
+  background: rgb(0 0 0 / 35%);
 }
 
 .dark .procurement-supplier-quick-card.is-emerald > span:first-child {

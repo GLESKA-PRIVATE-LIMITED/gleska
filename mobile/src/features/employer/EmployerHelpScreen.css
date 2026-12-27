@@ -46,8 +46,8 @@
   flex: none;
   place-items: center;
   border-radius: 0.75rem;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #f4f4f5;
+  color: #252525;
 }
 
 .employer-help-topic-heading h2 {
@@ -82,7 +82,7 @@
   width: 0.35rem;
   height: 0.35rem;
   border-radius: 50%;
-  background: #2563eb;
+  background: #000000;
   content: "";
 }
 
@@ -90,9 +90,9 @@
   display: grid;
   min-width: 0;
   gap: 0.9rem;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #d4d4d8;
   border-radius: 1rem;
-  background: #eff6ff;
+  background: #f4f4f5;
   padding: 1rem;
 }
 
@@ -106,7 +106,7 @@
 .employer-help-contact-heading > svg {
   flex: none;
   margin-top: 0.1rem;
-  color: #1d4ed8;
+  color: #252525;
 }
 
 .employer-help-contact-heading h2,
@@ -115,14 +115,14 @@
 }
 
 .employer-help-contact-heading h2 {
-  color: #172554;
+  color: #111111;
   font-size: 0.98rem;
   font-weight: 750;
 }
 
 .employer-help-contact-heading p {
   margin-top: 0.25rem;
-  color: #1e3a8a;
+  color: #171717;
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -138,11 +138,11 @@
   min-height: 2.7rem;
   align-items: center;
   gap: 0.6rem;
-  border: 1px solid #dbeafe;
+  border: 1px solid #e4e4e7;
   border-radius: 0.75rem;
   background: #fff;
   padding: 0.6rem 0.7rem;
-  color: #1e3a8a;
+  color: #171717;
   font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
@@ -150,7 +150,7 @@
 
 .employer-help-contact-links a > svg {
   flex: none;
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-help-contact-links a > span {
@@ -169,7 +169,7 @@
   display: grid;
   min-width: 0;
   gap: 1rem;
-  border-top: 1px solid #bfdbfe;
+  border-top: 1px solid #d4d4d8;
   padding-top: 1rem;
 }
 
@@ -224,7 +224,7 @@
 .employer-help-form input:focus-visible,
 .employer-help-form textarea:focus-visible,
 .employer-help-contact-links a:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #000000;
   outline-offset: 2px;
 }
 

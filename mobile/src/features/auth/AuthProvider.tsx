@@ -95,7 +95,7 @@ export function errorMessageForEmailLogin(error: unknown): string {
     return "This account cannot use the selected account type. Sign in with the correct account.";
   }
   if (/network|timeout|timed out|could not connect|connection/.test(normalized)) {
-    return "Could not connect to GLESKA. Check your connection and try again.";
+    return "Could not connect to GOLESKA. Check your connection and try again.";
   }
   if (/configuration|service unavailable|temporarily unavailable/.test(normalized) ||
     (status !== undefined && status >= 500)) {
@@ -245,7 +245,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithEmail = async (email: string, password: string, role?: Exclude<UserRole, "ADMIN">, accountType: AccountType = "BUSINESS") => {
     setError("");
     if (missingSupabaseConfiguration()) throw new Error("Supabase is not configured for this build.");
-    if (missingBackendConfiguration()) throw new Error("The GLESKA API URL is not configured for this build.");
+    if (missingBackendConfiguration()) throw new Error("The GOLESKA API URL is not configured for this build.");
 
     try {
       await apiPost("/api/v1/auth/login-preflight", { email: email.trim().toLowerCase() }, { skipSupabaseAuth: true });

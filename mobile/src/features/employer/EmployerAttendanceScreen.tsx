@@ -446,7 +446,7 @@ export default function EmployerAttendanceScreen() {
           <div>
             <p className="employer-eyebrow">Employer workspace</p>
             <h1>Attendance</h1>
-            <p>Track attendance for workers hired through GO LESKA.</p>
+            <p>Track attendance for workers hired through GOLESKA.</p>
           </div>
           <button type="button" className="employer-secondary-button employer-attendance-mark-button" onClick={() => {
             setMarkError("");

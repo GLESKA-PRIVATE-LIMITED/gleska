@@ -4,7 +4,8 @@ Read the root CLAUDE.md first; build steps are in `mobile/README.md` (not re-doc
 
 ## Facts
 - One source, two Android apps chosen by Vite mode / `CAPACITOR_APP_TARGET`:
-  `com.gleska.worker` ("GLESKA Worker") and `com.gleska.employer` ("GLESKA Employer")
+  `com.gleska.worker` ("GOLESKA Worker") and `com.gleska.employer` ("GOLESKA Employer"); package
+  ids stay `com.gleska.*` (changing them would make a new Play Store app)
   [V `capacitor.config.ts`, `android/app/build.gradle` product flavors].
 - Routes per app in `src/App.tsx`; features in `src/features/{auth,worker,employer}`.
 - Auth: Supabase PKCE via `Browser.open`, callback `com.gleska.<target>://auth/callback`; API via
@@ -12,6 +13,10 @@ Read the root CLAUDE.md first; build steps are in `mobile/README.md` (not re-doc
 - Release signing: `android/app/release-signing.gradle` (env `GLESKA_UPLOAD_*` or untracked
   `android/keystore.properties`); debug builds need nothing.
 - No code is shared with the website (duplicated auth/MSG91/procurement logic, KI-16).
+- Visual identity matches the website: brand text "GOLESKA" (no "AI"), monochrome accents (black
+  primary `--color-primary`, `#252525` hover, `#e4e5e7` background); green/red/amber stay for status,
+  purple stays for the procurement agent. Contact details: `src/config/contact.ts`.
+- `src/lib/auth-errors.ts` matches some backend `detail` strings verbatim — don't rebrand those keys.
 
 ## Rules
 - Installed app versions stay in the field: backend changes must stay backward compatible.

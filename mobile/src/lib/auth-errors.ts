@@ -110,7 +110,8 @@ export function classifyOtpVerificationError(error: unknown): OtpVerificationErr
 
 const safeBackendMessages = new Map<string, { code: SignupErrorCode; message: string }>([
   ["An account already exists with this email or mobile number. Please login instead.", { code: "ACCOUNT_CONFLICT", message: "An account already exists with this email or mobile number. Please login instead." }],
-  ["An authentication account already exists for this email. Sign in to restore your GLESKA profile.", { code: "ACCOUNT_CONFLICT", message: "An authentication account already exists for this email. Sign in to restore your GLESKA profile." }],
+  // Key is the backend's exact detail text (gleska-backend-f/app/routers/auth.py); keep it verbatim.
+  ["An authentication account already exists for this email. Sign in to restore your GLESKA profile.", { code: "ACCOUNT_CONFLICT", message: "An authentication account already exists for this email. Sign in to restore your GOLESKA profile." }],
   ["Terms & Conditions must be accepted before creating an account.", { code: "SIGNUP_PREFLIGHT_FAILED", message: "Terms & Conditions must be accepted before creating an account." }],
   ["Enter a valid Indian mobile number", { code: "SIGNUP_PREFLIGHT_FAILED", message: "Enter a valid Indian mobile number" }],
   ["Passwords do not match", { code: "SIGNUP_PREFLIGHT_FAILED", message: "Passwords do not match" }],

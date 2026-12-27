@@ -67,7 +67,7 @@ function WorkerMobileDrawer({ open, onOpen, onClose }: { open: boolean; onOpen: 
       >
         <PanelLeft size={21} />
       </button>
-      <span className="worker-brand">GO LESKA AI</span>
+      <span className="worker-brand">GOLESKA</span>
       <span className="worker-header-spacer" />
     </header>
     <div className={`worker-menu-overlay${open ? " is-open" : ""}`} aria-hidden={!open}>
@@ -82,7 +82,7 @@ function WorkerMobileDrawer({ open, onOpen, onClose }: { open: boolean; onOpen: 
         onKeyDown={handleDrawerKeyDown}
       >
         <div className="worker-menu-heading">
-          <span className="worker-brand">GO LESKA AI</span>
+          <span className="worker-brand">GOLESKA</span>
           <button ref={closeButtonRef} className="worker-menu-close" type="button" onClick={onClose} aria-label="Close navigation">
             <X size={21} />
           </button>

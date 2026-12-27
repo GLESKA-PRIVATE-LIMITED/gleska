@@ -176,7 +176,7 @@ function AppRoutes() {
       <section className="auth-card auth-status-card">
         <p className="auth-eyebrow">{expectedLabel} app</p>
         <h1>Use the {accountLabel} app for this account</h1>
-        <p className="auth-description">Worker and employer accounts use separate GLESKA mobile apps. Sign out here and open the app for your account.</p>
+        <p className="auth-description">Worker and employer accounts use separate GOLESKA mobile apps. Sign out here and open the app for your account.</p>
         <button className="auth-secondary logout-button" type="button" onClick={() => {
           void logout().then(() => navigate("/", { replace: true }));
         }}>Log out</button>

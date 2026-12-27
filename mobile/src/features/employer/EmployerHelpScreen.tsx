@@ -9,6 +9,7 @@ import {
   FileCheck2,
   LoaderCircle,
   Mail,
+  MapPin,
   MessageCircle,
   Phone,
   UserRound,
@@ -18,6 +19,7 @@ import { ApiError, apiPost } from "../../lib/api";
 import { useAuth } from "../auth/AuthProvider";
 import EmployerMobileShell from "./EmployerMobileShell";
 import "./EmployerHelpScreen.css";
+import { CONTACT_ADDRESS_SHORT, CONTACT_EMAIL, CONTACT_EMAIL_HREF, CONTACT_MAP_URL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from "../../config/contact";
 
 const sections = [
   {
@@ -46,7 +48,7 @@ const sections = [
     title: "Attendance",
     icon: CheckCircle2,
     items: [
-      "Review attendance records for workers hired through GO LESKA.",
+      "Review attendance records for workers hired through GOLESKA.",
       "Use the attendance workflow for check-in and check-out records.",
       "Filter attendance history by date, worker, job, site, or status.",
       "Correct an attendance record with a reason when the workflow allows it.",
@@ -178,8 +180,9 @@ export default function EmployerHelpScreen() {
             </div>
           </div>
           <div className="employer-help-contact-links">
-            <a href="tel:+917372888875"><Phone size={17} aria-hidden="true" /><span>+91 7372888875</span></a>
-            <a href="mailto:office@goleska.in"><Mail size={17} aria-hidden="true" /><span>office@goleska.in</span></a>
+            <a href={CONTACT_PHONE_HREF}><Phone size={17} aria-hidden="true" /><span>{CONTACT_PHONE_DISPLAY}</span></a>
+            <a href={CONTACT_EMAIL_HREF}><Mail size={17} aria-hidden="true" /><span>{CONTACT_EMAIL}</span></a>
+            <a href={CONTACT_MAP_URL} target="_blank" rel="noreferrer"><MapPin size={17} aria-hidden="true" /><span>{CONTACT_ADDRESS_SHORT}</span></a>
           </div>
           <button
             className="employer-primary-button employer-help-contact-trigger"

@@ -142,7 +142,7 @@ export default function EmployerMobileShell({
       >
         <PanelLeft size={20} />
       </button>
-      <Link to="/employer/dashboard" className="employer-brand">GO LESKA AI</Link>
+      <Link to="/employer/dashboard" className="employer-brand">GOLESKA</Link>
       <span className="employer-header-spacer" />
     </header>
 
@@ -165,7 +165,7 @@ export default function EmployerMobileShell({
       >
         <div className="employer-menu-top">
           <div className="employer-menu-heading">
-            <Link to="/employer/dashboard" onClick={closeMobile} className="employer-brand">GO LESKA AI</Link>
+            <Link to="/employer/dashboard" onClick={closeMobile} className="employer-brand">GOLESKA</Link>
             <button ref={closeRef} className="employer-menu-close" type="button" onClick={closeMobile} title="Close navigation" aria-label="Close navigation">
               <X size={20} />
             </button>

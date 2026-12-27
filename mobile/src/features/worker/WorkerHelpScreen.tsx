@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { ApiError, apiPost } from "../../lib/api";
 import WorkerMobileShell from "./WorkerMobileShell";
 import "./WorkerHelpScreen.css";
+import { CONTACT_ADDRESS_SHORT, CONTACT_EMAIL, CONTACT_EMAIL_HREF, CONTACT_MAP_URL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from "../../config/contact";
 
 const topics = [
   { title: "Jobs", text: "Keep your profile, trade, availability, and location current so matching can find suitable work.", icon: BriefcaseBusiness },
@@ -13,10 +14,10 @@ const topics = [
 ];
 
 const faqs = [
-  { question: "How quickly can I hire workers through GO LESKA?", answer: "Our AI dispatch engine matches your requirements with verified workers within 60 seconds. Once accepted, workers can be on-site within hours depending on proximity." },
+  { question: "How quickly can I hire workers through GOLESKA?", answer: "Our AI dispatch engine matches your requirements with verified workers within 60 seconds. Once accepted, workers can be on-site within hours depending on proximity." },
   { question: "What kind of workers are available on the platform?", answer: "We cover 50+ blue-collar trade categories — welders, fitters, CNC operators, electricians, plumbers, security guards, housekeeping staff, and many more." },
   { question: "Is there a minimum hiring commitment?", answer: "No minimum commitment. You can hire for a single day or long-term contracts. Pay-as-you-go with transparent daily rates and zero hidden fees." },
-  { question: "How are workers verified?", answer: "Every worker on GO LESKA undergoes Aadhaar-based identity verification, skill assessment, and background checks before they appear on the platform." },
+  { question: "How are workers verified?", answer: "Every worker on GOLESKA undergoes Aadhaar-based identity verification, skill assessment, and background checks before they appear on the platform." },
   { question: "Which cities are you currently operational in?", answer: "We're live across major industrial hubs in Maharashtra, Tamil Nadu, Karnataka, and Gujarat. Expanding rapidly — contact us if your city isn't listed yet!" },
 ];
 
@@ -109,9 +110,9 @@ export default function WorkerHelpScreen() {
             </div>
           </div>
           <div className="worker-help-contact-links">
-            <a href="tel:+917372888875"><Phone size={17} aria-hidden="true" /><span>+91 7372888875</span></a>
-            <a href="mailto:office@goleska.in"><Mail size={17} aria-hidden="true" /><span>office@goleska.in</span></a>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=28.5376510%2C77.2132260" target="_blank" rel="noreferrer"><MapPin size={17} aria-hidden="true" /><span>Malviya Nagar, South Delhi</span></a>
+            <a href={CONTACT_PHONE_HREF}><Phone size={17} aria-hidden="true" /><span>{CONTACT_PHONE_DISPLAY}</span></a>
+            <a href={CONTACT_EMAIL_HREF}><Mail size={17} aria-hidden="true" /><span>{CONTACT_EMAIL}</span></a>
+            <a href={CONTACT_MAP_URL} target="_blank" rel="noreferrer"><MapPin size={17} aria-hidden="true" /><span>{CONTACT_ADDRESS_SHORT}</span></a>
           </div>
           <button className="worker-primary-button worker-help-contact-trigger" type="button" aria-expanded={contactOpen} aria-controls="worker-help-contact-form" onClick={() => { setContactOpen((open) => !open); setFormError(""); }}>
             {contactOpen ? "Close contact form" : "Contact support"}<ArrowRight size={17} aria-hidden="true" />

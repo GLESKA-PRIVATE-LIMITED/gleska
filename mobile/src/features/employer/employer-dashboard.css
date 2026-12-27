@@ -37,13 +37,13 @@
 }
 
 .employer-brand {
-  color: #0f172a;
-  font-family: Anton, Impact, "Arial Narrow", sans-serif;
-  font-size: 1.25rem;
-  font-weight: 400;
+  color: #111318;
+  font-family: var(--font-body);
+  font-weight: 900;
   letter-spacing: 0.06em;
-  text-decoration: none;
   text-transform: uppercase;
+  font-size: 1.25rem;
+  text-decoration: none;
 }
 
 .employer-menu-overlay {
@@ -129,7 +129,7 @@
 }
 
 .employer-menu-item.is-active {
-  background: #2563eb;
+  background: #000000;
   color: #fff;
   box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
 }
@@ -169,7 +169,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: #2563eb;
+  background: #000000;
   color: #fff;
   font-weight: 750;
 }
@@ -301,7 +301,7 @@
 
 .employer-eyebrow {
   margin: 0;
-  color: #2563eb;
+  color: #000000;
   font-size: 0.69rem;
   font-weight: 750;
   letter-spacing: 0.09em;
@@ -333,10 +333,10 @@
 }
 
 .employer-primary-button {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+  border: 1px solid #000000;
+  background: #000000;
   color: #fff;
-  box-shadow: 0 2px 4px rgb(37 99 235 / 15%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 15%);
 }
 
 .employer-danger-button {
@@ -377,8 +377,8 @@
   height: 2.4rem;
   place-items: center;
   border-radius: 0.75rem;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f4f4f5;
+  color: #000000;
 }
 
 .employer-summary-card h2 {
@@ -424,8 +424,8 @@
   height: 1.5rem;
   place-items: center;
   border-radius: 999px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f4f4f5;
+  color: #000000;
   font-size: 0.75rem;
   vertical-align: 0.1rem;
 }
@@ -464,7 +464,7 @@
 
 .employer-mode-tabs button.is-active {
   background: #fff;
-  color: #2563eb;
+  color: #000000;
   box-shadow: 0 1px 3px rgb(15 23 42 / 12%);
 }
 
@@ -485,7 +485,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-assistant-heading strong {
@@ -527,9 +527,9 @@
 }
 
 .employer-chat-message.user span {
-  border-color: #2563eb;
+  border-color: #000000;
   border-radius: 0.9rem 0.9rem 0.2rem 0.9rem;
-  background: #2563eb;
+  background: #000000;
   color: #fff;
 }
 
@@ -552,9 +552,9 @@
 .employer-assistant-draft {
   display: grid;
   gap: 0.65rem;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #d4d4d8;
   border-radius: 0.9rem;
-  background: #eff6ff;
+  background: #f4f4f5;
   padding: 0.85rem;
 }
 
@@ -640,8 +640,8 @@
 .employer-field input:focus,
 .employer-field select:focus,
 .employer-skill-input input:focus {
-  border-color: #3b82f6;
-  outline: 2px solid rgb(59 130 246 / 18%);
+  border-color: #27272a;
+  outline: 2px solid rgb(0 0 0 / 18%);
   background: #fff;
 }
 
@@ -671,9 +671,9 @@
 
 .employer-skill-list button {
   min-height: 2rem;
-  border-color: #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: #d4d4d8;
+  background: #f4f4f5;
+  color: #252525;
 }
 
 .employer-job-list,
@@ -731,8 +731,8 @@
 
 .employer-status-badge.status-searching,
 .employer-status-badge.status-filled {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #f4f4f5;
+  color: #252525;
 }
 
 .employer-status-badge.status-completed {
@@ -753,7 +753,7 @@
 
 .employer-site-item {
   align-items: center;
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-site-item > div {
@@ -786,7 +786,7 @@
 
 .employer-empty-state > svg,
 .employer-dashboard-state > svg {
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-empty-state strong {
@@ -998,8 +998,8 @@
   flex: none;
   place-items: center;
   border-radius: 50%;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f4f4f5;
+  color: #000000;
   font-weight: 750;
 }
 
@@ -1215,9 +1215,9 @@
 .employer-subscription-entitlements {
   margin-top: 0.85rem;
   border-radius: 0.85rem;
-  background: #eff6ff;
+  background: #f4f4f5;
   padding: 0.9rem 1rem;
-  color: #1e3a8a;
+  color: #171717;
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -1231,7 +1231,7 @@
   gap: 0.3rem;
   margin: 0.5rem 0 0;
   padding-left: 1rem;
-  color: #1e40af;
+  color: #1f1f1f;
 }
 
 .employer-subscription-message,
@@ -1241,9 +1241,9 @@
   gap: 0.45rem;
   margin: 0.9rem 0 0;
   border-radius: 0.75rem;
-  background: #eff6ff;
+  background: #f4f4f5;
   padding: 0.75rem;
-  color: #1e40af;
+  color: #1f1f1f;
   font-size: 0.8rem;
   line-height: 1.45;
 }
@@ -1553,8 +1553,8 @@
   flex: none;
   place-items: center;
   border-radius: 0.75rem;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #f4f4f5;
+  color: #252525;
 }
 
 .employer-security-section-heading h2,
@@ -1657,7 +1657,7 @@
 }
 
 .employer-security-toggle.is-on {
-  background: #2563eb;
+  background: #000000;
 }
 
 .employer-security-toggle > span {
@@ -1674,7 +1674,7 @@
 
 .employer-security-saving-icon {
   flex: none;
-  color: #2563eb;
+  color: #000000;
 }
 
 .employer-security-saving {
@@ -1682,7 +1682,7 @@
   align-items: center;
   gap: 0.45rem;
   margin: 0;
-  color: #1d4ed8;
+  color: #252525;
   font-size: 0.78rem;
 }
 
@@ -1813,8 +1813,8 @@
 }
 
 .employer-security-new-badge {
-  background: #dbeafe;
-  color: #1e40af;
+  background: #e4e4e7;
+  color: #1f1f1f;
 }
 
 .employer-security-category {
@@ -1904,11 +1904,11 @@
 
 .employer-security-password-button {
   min-height: 2.55rem;
-  border: 1px solid #2563eb;
+  border: 1px solid #000000;
   border-radius: 0.7rem;
   background: #fff;
   padding: 0.4rem 0.7rem;
-  color: #1d4ed8;
+  color: #252525;
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -2166,8 +2166,8 @@
 
 .employer-attendance-mark-button {
   min-height: 2.75rem;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
+  border-color: #d4d4d8;
+  color: #252525;
   font-size: 0.82rem;
 }
 
@@ -2269,8 +2269,8 @@
 .employer-attendance-field > select:focus,
 .employer-attendance-field > textarea:focus,
 .employer-attendance-search > input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgb(37 99 235 / 16%);
+  border-color: #000000;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 16%);
 }
 
 .employer-attendance-filter-button {
@@ -2459,10 +2459,10 @@
 
 .employer-attendance-details-button {
   min-height: 2.7rem;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #d4d4d8;
   border-radius: 0.75rem;
   background: #fff;
-  color: #1d4ed8;
+  color: #252525;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -2774,8 +2774,8 @@
 .employer-workers-field > input:focus,
 .employer-workers-field > select:focus,
 .employer-workers-search > input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgb(37 99 235 / 16%);
+  border-color: #000000;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 16%);
 }
 
 .employer-workers-field > input::placeholder,
@@ -2896,8 +2896,8 @@
   place-items: center;
   overflow: hidden;
   border-radius: 0.85rem;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #e4e4e7;
+  color: #252525;
   font-size: 1.1rem;
   font-weight: 750;
 }
@@ -3021,10 +3021,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #d4d4d8;
   border-radius: 0.75rem;
   background: #fff;
-  color: #1d4ed8;
+  color: #252525;
   font-size: 0.82rem;
   font-weight: 700;
 }

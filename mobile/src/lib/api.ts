@@ -52,7 +52,7 @@ function getApiBaseUrl(): string {
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   if (missingBackendConfiguration()) {
-    throw new Error("The GLESKA API URL is not configured for this build.");
+    throw new Error("The GOLESKA API URL is not configured for this build.");
   }
 
   const { body, skipSupabaseAuth = false, timeoutMs = 20000, headers: inputHeaders, ...requestOptions } = options;
@@ -98,7 +98,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new Error("The request timed out. Check your connection and try again.", { cause: error });
     }
-    throw new Error("Could not connect to GLESKA. Check your connection and API configuration.", { cause: error });
+    throw new Error("Could not connect to GOLESKA. Check your connection and API configuration.", { cause: error });
   } finally {
     window.clearTimeout(timeout);
   }

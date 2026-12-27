@@ -30,9 +30,9 @@ function workerSignupPath(requestedNext: string | null) {
 
 function MobileHeader({ signup = false }: { signup?: boolean }) {
   return <header className={`auth-header${signup ? " auth-header-signup" : ""}`}>
-    <Link to="/" className="brand-lockup" aria-label="GLESKA welcome">
+    <Link to="/" className="brand-lockup" aria-label="GOLESKA welcome">
       <img src="/favicon.ico" alt="" width="36" height="36" />
-      <span>GO LESKA AI</span>
+      <span>GOLESKA</span>
     </Link>
     <LanguageSelector />
   </header>;
@@ -49,13 +49,13 @@ export function WelcomeScreen() {
     : "/auth/role-selection";
   return <main className="welcome-page">
     <div className="welcome-content">
-      <header className="welcome-brand" aria-label="GLESKA">
+      <header className="welcome-brand" aria-label="GOLESKA">
         <img src="/favicon.ico" alt="" width="48" height="48" />
-        <span>GO LESKA AI</span>
+        <span>GOLESKA</span>
       </header>
       <section className="welcome-message" aria-labelledby="welcome-title">
         <h1 id="welcome-title">Kaam Milega. Turant.</h1>
-        <p>INDIA'S BLUE-COLLAR PROFESSIONALS DESERVE BETTER. GO LESKA MATCHES VERIFIED WORKERS TO REAL JOBS, POWERED BY AI, BUILT FOR FACTORIES AND BUSINESSES.</p>
+        <p>India's industrial and business professionals deserve better. Goleska matches verified workers to real jobs, powered by AI built for factories and businesses.</p>
       </section>
       <nav className="welcome-actions" aria-label="Account actions">
         <Link className="welcome-primary" to={getStartedHref}>Get Started</Link>
@@ -645,13 +645,13 @@ export function ResetPasswordScreen() {
   };
 
   return <AuthLayout><main className="auth-content"><section className="auth-card">
-    <p className="auth-eyebrow">GLESKA</p><h1>{t("auth.resetPassword")}</h1>
+    <p className="auth-eyebrow">GOLESKA</p><h1>{t("auth.resetPassword")}</h1>
     {ready ? <form className="auth-form" onSubmit={(event) => void submit(event)}>
       <AuthPasswordField label={t("auth.newPassword")} value={password} onChange={setPassword} autoComplete="new-password" strength minLength={8} />
       <AuthPasswordField label={t("auth.confirmPasswordLabel")} value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" minLength={8} />
       <InlineError>{error}</InlineError>
       <button className="auth-primary" type="submit" disabled={busy || password.length < 8 || password !== confirmPassword}>{busy && <LoaderCircle size={17} className="spin" />}{t("auth.resetPassword")}</button>
-    </form> : <><InlineError>{error || "Open the password recovery link from your GLESKA email to continue."}</InlineError><Link className="text-link auth-back-link" to="/auth/signin">{t("auth.back")}</Link></>}
+    </form> : <><InlineError>{error || "Open the password recovery link from your GOLESKA email to continue."}</InlineError><Link className="text-link auth-back-link" to="/auth/signin">{t("auth.back")}</Link></>}
   </section></main></AuthLayout>;
 }
 

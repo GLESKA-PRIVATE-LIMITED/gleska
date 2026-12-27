@@ -21,7 +21,7 @@ export async function registerMobileSession() {
   const userAgent = navigator.userAgent;
   await apiPost("/api/v1/auth/session", {
     session_key: getSessionKey(),
-    device_name: platform === "web" ? "Web browser" : `GLESKA ${platform}`,
+    device_name: platform === "web" ? "Web browser" : `GOLESKA ${platform}`,
     browser: userAgent,
     os: platform,
   });

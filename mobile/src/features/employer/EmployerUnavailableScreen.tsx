@@ -28,7 +28,7 @@ export default function EmployerUnavailableScreen() {
       <section className="employer-section-card employer-unavailable-card">
         <p className="employer-eyebrow">Employer workspace</p>
         <h1>{sectionTitles[pathname] || "Employer workspace"}</h1>
-        <p>This section is listed in the GLESKA website menu but is not available in the mobile app yet.</p>
+        <p>This section is listed in the GOLESKA website menu but is not available in the mobile app yet.</p>
         <Link className="employer-primary-button" to="/employer/dashboard">Back to Dashboard</Link>
       </section>
     </main>

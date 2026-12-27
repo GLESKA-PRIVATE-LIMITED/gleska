@@ -94,7 +94,7 @@ export default function SupplierMobileShell({ children }: { children: ReactNode 
         <Link to="/supplier" className="procurement-dashboard-brand">
           <img src="/favicon.ico" alt="" />
           <span>
-            <strong>GO LESKA AI</strong>
+            <strong>GOLESKA</strong>
           </span>
         </Link>
         <span className="procurement-header-spacer" />

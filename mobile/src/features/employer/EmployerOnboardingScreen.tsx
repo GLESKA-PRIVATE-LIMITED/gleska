@@ -746,7 +746,7 @@ export default function EmployerOnboardingScreen() {
 
       {isIndividual && <section className="employer-onboarding-individual">
         <h2>Individual employer</h2>
-        <p>Individual employers do not need business registration onboarding. GLESKA will send you to the dashboard when the backend reports onboarding complete.</p>
+        <p>Individual employers do not need business registration onboarding. GOLESKA will send you to the dashboard when the backend reports onboarding complete.</p>
         <button className="auth-secondary" type="button" onClick={() => void loadOnboarding()} disabled={loading}>Refresh account status</button>
       </section>}
 
@@ -832,7 +832,7 @@ export default function EmployerOnboardingScreen() {
         <h2>Verification & review</h2>
         {(employerType === "REGISTERED_BUSINESS" || employerType === "REGISTERED_INDUSTRY") && <div className="employer-onboarding-verification-panel">
           <h3>Registered business identity</h3>
-          <p>Enter the legal identifiers used by your business. Required verification types are provided by GLESKA.</p>
+          <p>Enter the legal identifiers used by your business. Required verification types are provided by GOLESKA.</p>
           <Field label="CIN" required value={form.cin_number || ""} onChange={(value) => updateField("cin_number", value)} placeholder="21-character CIN" error={fieldErrors.cin_number} readOnly={hasRecord("CIN")} />
           <Field label="GSTIN (optional)" value={form.gstin || ""} onChange={(value) => updateField("gstin", value)} placeholder="Enter GSTIN" readOnly={hasRecord("GSTIN")} />
           <Field label="PAN (optional)" value={form.pan_number || ""} onChange={(value) => updateField("pan_number", value)} placeholder="Enter PAN" readOnly={hasRecord("PAN")} />

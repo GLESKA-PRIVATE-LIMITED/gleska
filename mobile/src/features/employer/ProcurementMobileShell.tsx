@@ -115,7 +115,7 @@ export default function ProcurementMobileShell({ children }: { children: ReactNo
         <Link to="/procurement" className="procurement-dashboard-brand">
           <img src="/favicon.ico" alt="" />
           <span>
-            <strong>GO LESKA AI</strong>
+            <strong>GOLESKA</strong>
             <small>PROCUREMENT</small>
           </span>
         </Link>

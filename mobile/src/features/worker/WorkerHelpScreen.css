@@ -30,7 +30,7 @@
 }
 
 .worker-help-topic > svg {
-  color: #1d4ed8;
+  color: #252525;
 }
 
 .worker-help-topic h2 {
@@ -53,8 +53,8 @@
   display: grid;
   min-width: 0;
   gap: 1rem;
-  border-color: #dbeafe;
-  background: #eff6ff;
+  border-color: #e4e4e7;
+  background: #f4f4f5;
 }
 
 .worker-help-support-heading {
@@ -67,7 +67,7 @@
 .worker-help-support-heading > svg {
   flex: none;
   margin-top: 0.125rem;
-  color: #1d4ed8;
+  color: #252525;
 }
 
 .worker-help-support-heading h2,
@@ -76,7 +76,7 @@
 }
 
 .worker-help-support-heading h2 {
-  color: #172554;
+  color: #111111;
   font-size: 1rem;
   font-weight: 800;
   line-height: 1.4rem;
@@ -84,7 +84,7 @@
 
 .worker-help-support-heading p {
   margin-top: 0.25rem;
-  color: #1e3a8a;
+  color: #171717;
   font-size: 0.875rem;
   line-height: 1.35rem;
 }
@@ -100,11 +100,11 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.625rem;
-  border: 1px solid #dbeafe;
+  border: 1px solid #e4e4e7;
   border-radius: 0.75rem;
   background: #fff;
   padding: 0.625rem 0.75rem;
-  color: #1e3a8a;
+  color: #171717;
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -112,7 +112,7 @@
 
 .worker-help-contact-links a svg {
   flex: none;
-  color: #2563eb;
+  color: #000000;
 }
 
 .worker-help-contact-links a span {
@@ -131,7 +131,7 @@
   display: grid;
   min-width: 0;
   gap: 1.5rem;
-  border-top: 1px solid #bfdbfe;
+  border-top: 1px solid #d4d4d8;
   padding-top: 1rem;
 }
 
@@ -184,7 +184,7 @@
 .worker-help-form textarea:focus-visible,
 .worker-help-contact-links a:focus-visible,
 .worker-help-faq button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #000000;
   outline-offset: 2px;
 }
 
@@ -261,7 +261,7 @@
 
 .worker-help-faqs h3 {
   margin: 0;
-  color: #172554;
+  color: #111111;
   font-size: 0.9375rem;
   font-weight: 800;
 }
@@ -269,7 +269,7 @@
 .worker-help-faq {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #dbeafe;
+  border: 1px solid #e4e4e7;
   border-radius: 0.75rem;
   background: #fff;
 }
@@ -304,7 +304,7 @@
 
 .worker-help-faq p {
   margin: 0;
-  border-top: 1px solid #eff6ff;
+  border-top: 1px solid #f4f4f5;
   padding: 0.75rem;
   color: #64748b;
   font-size: 0.8125rem;
