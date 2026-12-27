@@ -4,6 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_HREF,
+  CONTACT_MAP_URL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_HREF,
+} from "@/lib/contact-info";
 
 // Existing destinations and contact details (moved here from the page footers).
 const SOCIAL_LINKS = {
@@ -11,9 +18,6 @@ const SOCIAL_LINKS = {
   instagram: "#",
   youtube: "https://www.youtube.com/channel/UC5VlGdcHwmPLMfS6IL9sp3A",
 };
-const PHONE_DISPLAY = "+91 7372888875";
-const PHONE_HREF = "tel:+917372888875";
-const EMAIL = "office@goleska.in";
 
 type IconProps = { size?: number; className?: string };
 
@@ -50,53 +54,41 @@ const iconButton =
   "flex h-9 w-9 items-center justify-center rounded-full text-[#A3A3A3] transition-colors hover:bg-[#1a1a1a] hover:text-[#E5E5E5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5E5E5]/60";
 const groupLabel = "text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A3A3A3]";
 
-type ContactKey = "phone" | "email" | "location";
-
 /**
- * Icon that reveals its detail on hover, keyboard focus or tap (touch screens have no hover).
- * The revealed detail is a link: call, compose an email, or open the map.
+ * Contact icon: the icon itself is the link (call / email / map), so a click or tap acts at once.
+ * Hover or keyboard focus also shows the detail above it, which is the same link.
  */
-function ContactReveal({
-  id, label, icon, open, onToggle, href, value, external = false, align = "center",
+function ContactLink({
+  id, label, icon, href, value, external = false, align = "center",
 }: {
-  id: ContactKey;
+  id: string;
   label: string;
   icon: React.ReactNode;
-  open: boolean;
-  onToggle: (id: ContactKey) => void;
   href: string;
   value: string;
   external?: boolean;
-  /** "end" keeps a long popover (the address) inside the screen next to the right edge. */
+  /** "end" keeps a long tooltip (the address) inside the screen next to the right edge. */
   align?: "center" | "end";
 }) {
-  const popoverId = `footer-contact-${id}`;
+  const tooltipId = `footer-contact-${id}`;
+  const linkTarget = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
     <div className="group relative">
-      <button
-        type="button"
-        aria-label={label}
-        aria-expanded={open}
-        aria-controls={popoverId}
-        onClick={() => onToggle(id)}
-        className={iconButton}
-      >
+      <a href={href} {...linkTarget} aria-label={label} aria-describedby={tooltipId} className={`${iconButton} cursor-pointer`}>
         {icon}
-      </button>
+      </a>
+      {/* pb-2 (not a margin) keeps the pointer inside the group while moving onto the tooltip. */}
       <div
-        id={popoverId}
-        className={`absolute bottom-full z-20 mb-2 w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal rounded-lg ${
+        id={tooltipId}
+        className={`invisible absolute bottom-full z-20 pb-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-has-[a:focus-visible]:visible group-has-[a:focus-visible]:opacity-100 ${
           align === "end" ? "right-0 text-right md:left-1/2 md:right-auto md:-translate-x-1/2 md:text-center" : "left-1/2 -translate-x-1/2 text-center"
-        } border border-[#292929] bg-[#111111] px-3 py-2 text-xs font-medium text-[#E5E5E5] shadow-lg transition-opacity duration-150 ${
-          open
-            ? "visible opacity-100"
-            : "invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
         }`}
       >
         <a
           href={href}
-          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+          {...linkTarget}
+          tabIndex={-1}
+          className="block w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal rounded-lg border border-[#292929] bg-[#111111] px-3 py-2 text-xs font-medium text-[#E5E5E5] shadow-lg underline-offset-4 hover:underline"
         >
           {value}
         </a>
@@ -107,29 +99,7 @@ function ContactReveal({
 
 export default function SiteFooter() {
   const { t } = useLanguage();
-  const [openContact, setOpenContact] = React.useState<ContactKey | null>(null);
-  const contactRef = React.useRef<HTMLDivElement>(null);
   const address = t("footer.address");
-
-  React.useEffect(() => {
-    if (!openContact) return;
-    const close = (event: MouseEvent | TouchEvent) => {
-      if (!contactRef.current?.contains(event.target as Node)) setOpenContact(null);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenContact(null);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("touchstart", close);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("touchstart", close);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [openContact]);
-
-  const toggle = (id: ContactKey) => setOpenContact((current) => (current === id ? null : id));
 
   return (
     <footer className="bg-[#080808] px-4 pb-24 pt-10 text-[#E5E5E5] sm:px-8 sm:pb-24 sm:pt-12">
@@ -151,16 +121,15 @@ export default function SiteFooter() {
             </div>
           </div>
 
-          <div ref={contactRef} className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <span className={groupLabel}>{t("footer.contactInfo")}</span>
             <div className="flex items-center gap-1">
-              <ContactReveal id="phone" label={`${t("shared.phone")}: ${PHONE_DISPLAY}`} icon={<Phone size={17} aria-hidden="true" />}
-                open={openContact === "phone"} onToggle={toggle} href={PHONE_HREF} value={PHONE_DISPLAY} />
-              <ContactReveal id="email" label={`${t("shared.email")}: ${EMAIL}`} icon={<Mail size={17} aria-hidden="true" />}
-                open={openContact === "email"} onToggle={toggle} href={`mailto:${EMAIL}`} value={EMAIL} />
-              <ContactReveal id="location" label={`Address: ${address}`} icon={<MapPin size={17} aria-hidden="true" />}
-                open={openContact === "location"} onToggle={toggle}
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} value={address} external align="end" />
+              <ContactLink id="phone" label={`${t("shared.phone")}: ${CONTACT_PHONE_DISPLAY}`} icon={<Phone size={17} aria-hidden="true" />}
+                href={CONTACT_PHONE_HREF} value={CONTACT_PHONE_DISPLAY} />
+              <ContactLink id="email" label={`${t("shared.email")}: ${CONTACT_EMAIL}`} icon={<Mail size={17} aria-hidden="true" />}
+                href={CONTACT_EMAIL_HREF} value={CONTACT_EMAIL} />
+              <ContactLink id="location" label={`Address: ${address} (opens map)`} icon={<MapPin size={17} aria-hidden="true" />}
+                href={CONTACT_MAP_URL} value={address} external align="end" />
             </div>
           </div>
 

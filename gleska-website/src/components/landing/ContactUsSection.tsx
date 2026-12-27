@@ -16,6 +16,13 @@ import {
 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_HREF,
+  CONTACT_MAP_URL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_HREF,
+} from "@/lib/contact-info";
 
 /* ------------------------------------------------------------------ */
 /*  Shared Tailwind class-strings                                     */
@@ -114,12 +121,12 @@ export default function ContactUsSection({ showHeader = true }: { showHeader?: b
 
   // Compact monochrome shortcuts (call, email, map); same destinations as the former cards.
   const contactShortcuts = [
-    { icon: Phone, label: `${t('shared.callUs')}: +91 7372888875`, href: "tel:+917372888875", external: false },
-    { icon: Mail, label: `${t('shared.emailUs')}: office@goleska.in`, href: "mailto:office@goleska.in", external: false },
+    { icon: Phone, label: `${t('shared.callUs')}: ${CONTACT_PHONE_DISPLAY}`, href: CONTACT_PHONE_HREF, external: false },
+    { icon: Mail, label: `${t('shared.emailUs')}: ${CONTACT_EMAIL}`, href: CONTACT_EMAIL_HREF, external: false },
     {
       icon: MapPin,
       label: `${t('shared.visitUs')}: Malviya Nagar, South Delhi`,
-      href: "https://www.google.com/maps/dir/?api=1&destination=28.5376510%2C77.2132260&utm_source=chatgpt.com",
+      href: CONTACT_MAP_URL,
       external: true,
     },
   ];
