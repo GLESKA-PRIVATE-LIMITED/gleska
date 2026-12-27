@@ -13,6 +13,29 @@ interface AgentCard {
   hoverGlow: string;
 }
 
+/**
+ * Each agent's existing primary colour (the shades already used for its deployment dot and its
+ * card's hover glow). `onSolid` is the text colour with the better contrast on that background.
+ */
+const AGENT_COLORS: Record<string, { solid: string; onSolid: string }> = {
+  "01": { solid: "bg-blue-600", onSolid: "text-white" }, // Hiring
+  "general-work": { solid: "bg-orange-500", onSolid: "text-slate-950" },
+  "02": { solid: "bg-emerald-500", onSolid: "text-slate-950" }, // Logistics
+  "03": { solid: "bg-amber-500", onSolid: "text-slate-950" }, // Tender Filing
+  "04": { solid: "bg-purple-500", onSolid: "text-slate-950" }, // Procurement
+  "05": { solid: "bg-indigo-500", onSolid: "text-white" }, // Financials
+  "06": { solid: "bg-cyan-500", onSolid: "text-slate-950" }, // Tender Tracking
+  "07": { solid: "bg-rose-500", onSolid: "text-slate-950" }, // Industrial Maintenance
+};
+
+const UNSUBSCRIBED_BADGE = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200";
+
+function statusBadgeClass(agentId: string, subscribed: boolean): string {
+  if (!subscribed) return UNSUBSCRIBED_BADGE;
+  const color = AGENT_COLORS[agentId];
+  return color ? `${color.solid} ${color.onSolid}` : UNSUBSCRIBED_BADGE;
+}
+
 const DASHBOARD_PATHS: Record<string, string> = {
   "01": "/employer/dashboard",
   "02": "/logistics",
@@ -103,25 +126,12 @@ export default function ServicesSection() {
     },
   ];
 
+  // Same entries and subscription states as before; badge and dot colours now come from the
+  // agent's colour and the entry's state instead of per-row styles.
   const deploymentAgents = [
-    {
-      name: t('services.agentHiring'),
-      status: t('services.statusSubscribed'),
-      dotColor: "bg-blue-600 shadow-blue-500/50",
-      statusStyle: "bg-blue-50 text-blue-600 border-blue-200/60 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800",
-    },
-    {
-      name: t('services.agentLogistics'),
-      status: t('services.statusUnsubscribed'),
-      dotColor: "bg-emerald-500 shadow-emerald-500/50",
-      statusStyle: "bg-slate-100 text-slate-500 border-slate-200/60 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
-    },
-    {
-      name: t('services.agentTender'),
-      status: t('services.statusUnsubscribed'),
-      dotColor: "bg-amber-500 shadow-amber-500/50",
-      statusStyle: "bg-slate-100 text-slate-500 border-slate-200/60 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
-    },
+    { id: "01", name: t('services.agentHiring'), subscribed: true },
+    { id: "02", name: t('services.agentLogistics'), subscribed: false },
+    { id: "03", name: t('services.agentTender'), subscribed: false },
   ];
 
   return (
@@ -131,12 +141,12 @@ export default function ServicesSection() {
         {/* ========================================================= */}
         {/* FIRST LARGE CONTAINER: Agent Cards                        */}
         {/* ========================================================= */}
-        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/70 p-3.5 sm:p-8 md:p-10 lg:p-12 shadow-2xl shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/70">
+        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-panel p-3.5 sm:p-8 md:p-10 lg:p-12 shadow-2xl shadow-slate-900/5 dark:border-slate-800/80 dark:bg-slate-900/70">
           
           {/* Section Header */}
           <div className="mb-4 sm:mb-8 md:mb-10 text-center">
             {/* HEADING: BUSINESS & INDUSTRIAL AI AGENTS */}
-            <h1 className="mb-1 sm:mb-2 block font-[var(--font-anton)] text-xl sm:text-3xl md:text-5xl lg:text-6xl uppercase tracking-wide text-slate-900 md:whitespace-nowrap dark:text-white">
+            <h1 className="mb-1 sm:mb-2 block font-display-heading text-[1.35rem] sm:text-4xl md:text-[2.6rem] lg:text-[2.9rem] xl:text-[3.3rem] leading-[1.1] text-balance text-[#111318] dark:text-white">
               {t('services.title')}
             </h1>
 
@@ -171,12 +181,12 @@ export default function ServicesSection() {
         {/* ========================================================= */}
         {/* SECOND LARGE CONTAINER: Live Deployment Map & Brain Viz   */}
         {/* ========================================================= */}
-        <div className="rounded-3xl border border-slate-200/80 bg-white/70 p-6 sm:p-10 md:p-12 shadow-2xl shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/70">
+        <div className="rounded-3xl border border-slate-200/80 bg-panel p-6 sm:p-10 md:p-12 shadow-2xl shadow-slate-900/5 dark:border-slate-800/80 dark:bg-slate-900/70">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             
             {/* LEFT SIDE: Deployment Text & Status List */}
             <div className="lg:col-span-7 space-y-6">
-              <h2 className="inline-block pr-3 font-[var(--font-anton)] text-3xl sm:text-4xl lg:text-[2.6rem] xl:text-5xl uppercase tracking-wide bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent sm:whitespace-nowrap">
+              <h2 className="block font-display-heading text-[1.6rem] sm:text-4xl lg:text-[2.1rem] xl:text-[2.4rem] leading-[1.1] text-balance text-[#111318] dark:text-white">
                 {t('services.liveTitle')}
               </h2>
 
@@ -188,19 +198,19 @@ export default function ServicesSection() {
               <div className="pt-2 space-y-3">
                 {deploymentAgents.map((agent) => (
                   <div
-                    key={agent.name}
+                    key={agent.id}
                     className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white/90 px-4 py-3.5 shadow-sm transition hover:border-indigo-200 dark:border-slate-800 dark:bg-slate-800/80"
                   >
                     <div className="flex items-center gap-3">
-                      <span className={`h-3 w-3 rounded-full ${agent.dotColor} shadow-md`}></span>
+                      <span className={`h-3 w-3 rounded-full ${AGENT_COLORS[agent.id]?.solid ?? "bg-slate-400"} shadow-md`}></span>
                       <span className="text-base font-bold text-slate-900 dark:text-white">
                         {agent.name}
                       </span>
                     </div>
                     <span
-                      className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${agent.statusStyle}`}
+                      className={`rounded-md px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${statusBadgeClass(agent.id, agent.subscribed)}`}
                     >
-                      {agent.status}
+                      {agent.subscribed ? t('services.statusSubscribed') : t('services.statusUnsubscribed')}
                     </span>
                   </div>
                 ))}

@@ -81,7 +81,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#eef1fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-site text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
 
       <header className="bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white">

@@ -10,6 +10,9 @@
   --color-ember: #D35400;
   --color-jungle: #138808;
 
+  --color-site: #C9CBCF;   /* public website page background */
+  --color-panel: #E4E5E7;  /* large content panels on the public website */
+
   --font-anton: 'Anton', sans-serif;
   --font-inter: 'Inter', sans-serif;
 }
@@ -28,6 +31,13 @@
 }
 
 @layer utilities {
+  /* Major section headings: Archivo Expanded SemiBold (font from next/font, see app/layout.tsx). */
+  .font-display-heading {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-stretch: 125%;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
   .hard-shadow {
     box-shadow: 4px 4px 0px 0px var(--color-charcoal);
   }

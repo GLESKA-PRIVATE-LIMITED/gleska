@@ -86,6 +86,10 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   removed, navbar wordmark GOLESKA / GLESKA PRIVATE LIMITED (`components/landing/`).
   The subtitle line is letter-spread to exactly GOLESKA's width; the "Ready to experience the
   future" heading was removed.
+  Public pages (home, about, contact, terms, privacy, get-hired) use `bg-site` (#C9CBCF); the two
+  home panels use `bg-panel` (#E4E5E7) — tokens in `globals.css`. Navbar is attached to the top
+  with rounded bottom corners. Section headings use Archivo Expanded SemiBold (`next/font`,
+  `.font-display-heading`). Deployment status badges take the agent's colour when subscribed.
 
 ## Waiting on the owner
 - Add a verified price for `gemini-embedding-001` in /admin/billing for semantic document search.

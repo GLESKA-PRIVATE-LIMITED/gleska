@@ -10,7 +10,7 @@ import { useLanguage } from "@/context/LanguageContext";
 export default function GetHiredPage() {
   const { t } = useLanguage();
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#eef1fb] font-sans text-slate-900 selection:bg-indigo-500 selection:text-white dark:bg-slate-950 dark:text-slate-100">
+    <div className="relative min-h-screen overflow-x-clip bg-site font-sans text-slate-900 selection:bg-indigo-500 selection:text-white dark:bg-slate-950 dark:text-slate-100">
       {/* ── NAV ── */}
       <Navbar />
 

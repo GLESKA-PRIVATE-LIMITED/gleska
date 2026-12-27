@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
+
+// Wide geometric display face for major section headings (self-hosted by next/font at build time).
+const displayFont = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
   title: "GO LESKA AI",
@@ -22,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={displayFont.variable}>
       <body
         suppressHydrationWarning
         className="antialiased selection:bg-[var(--color-saffron)] selection:text-white"

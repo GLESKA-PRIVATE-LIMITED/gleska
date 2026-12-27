@@ -243,8 +243,9 @@ export default function Navbar({
 
   // Public and auth pages share the same floating pill navigation.
   return (
-    <div ref={containerRef} className="sticky top-4 z-50 px-4 sm:px-8">
-      <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 sm:px-8 sm:py-3.5 shadow-xl shadow-slate-900/5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 dark:shadow-black/20">
+    <div ref={containerRef} className="sticky top-0 z-50 px-1.5 sm:px-4">
+      {/* Attached to the top edge, large rounded bottom corners, a little wider than the page panels. */}
+      <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-b-[1.75rem] sm:rounded-b-[2.5rem] bg-white px-5 py-3 sm:px-10 sm:py-4 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.28)] dark:bg-slate-900 dark:shadow-black/40">
         <Link href="/" aria-label="GOLESKA – Gleska Private Limited, home" className="inline-flex flex-col justify-center leading-none select-none">
           {/* Two-line typographic wordmark (ROBOGENT-style). The negative right margin cancels the
               letter-spacing after the final "A", so the box ends exactly at the A's edge. */}
