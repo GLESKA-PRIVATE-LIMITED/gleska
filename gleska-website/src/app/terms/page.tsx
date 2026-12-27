@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Shield } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 import SiteFooter from "@/components/landing/SiteFooter";
 import { useLanguage } from "@/context/LanguageContext";
@@ -39,20 +38,11 @@ export default function TermsPage() {
       <section className="relative px-3 py-8 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 sm:p-12 md:p-16 shadow-2xl shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/90 space-y-12">
-            <header className="space-y-3">
+            <header>
               <h1 className="font-display-heading text-[1.6rem] leading-[1.1] text-[#111318] sm:text-4xl lg:text-[2.4rem] dark:text-white">
                 {t('terms.title')}
               </h1>
-              <p className="text-sm font-medium leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-                {t('terms.subtitle')}
-              </p>
             </header>
-            <div className="flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs font-semibold text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-200">
-              <Shield size={18} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
-              <span>
-                {t('terms.note')}
-              </span>
-            </div>
 
             <div className="space-y-6 border-b border-slate-100 pb-10 dark:border-slate-800">
               <h2 className="font-[var(--font-anton)] text-2xl uppercase tracking-wide text-indigo-600 sm:text-3xl dark:text-indigo-400">

@@ -96,7 +96,8 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   phone/email/location reveal, Terms/Privacy/Delete Account), oversized GOLESKA wordmark, copyright.
   The About section (`components/landing/AboutSection.tsx`, on `/` and `/about`) is two cards,
   About Us and Our Vision, one paragraph each; English only (`about.usText`, `about.ourVision*`).
-  Contact and Terms have no hero banner. Sign In / Login / Logout / Send Message / Join use the
+  Contact and Terms have no hero banner; the contact section is a "Contact Us" heading, details,
+  three monochrome call/email/map shortcuts and the form (no info cards); Terms opens with its heading. Sign In / Login / Logout / Send Message / Join use the
   `.btn-mono` style (solid black, `globals.css`).
 
 ## Waiting on the owner

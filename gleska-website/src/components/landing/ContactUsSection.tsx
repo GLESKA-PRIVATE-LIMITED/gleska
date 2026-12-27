@@ -7,8 +7,6 @@ import {
   Phone,
   MapPin,
   Send,
-  Clock,
-  MessageCircle,
   Loader2,
   CheckCircle2,
   HelpCircle,
@@ -114,30 +112,15 @@ export default function ContactUsSection({ showHeader = true }: { showHeader?: b
     }
   };
 
-  const contactCards = [
-    {
-      icon: Phone,
-      label: t('shared.callUs'),
-      value: "+91 7372888875",
-      href: "tel:+917372888875",
-      description: t('shared.monSat'),
-      color: "from-emerald-500 to-teal-600",
-    },
-    {
-      icon: Mail,
-      label: t('shared.emailUs'),
-      value: "office@goleska.in",
-      href: "mailto:office@goleska.in",
-      description: t('shared.weReply'),
-      color: "from-blue-600 to-indigo-600",
-    },
+  // Compact monochrome shortcuts (call, email, map); same destinations as the former cards.
+  const contactShortcuts = [
+    { icon: Phone, label: `${t('shared.callUs')}: +91 7372888875`, href: "tel:+917372888875", external: false },
+    { icon: Mail, label: `${t('shared.emailUs')}: office@goleska.in`, href: "mailto:office@goleska.in", external: false },
     {
       icon: MapPin,
-      label: t('shared.visitUs'),
-      value: "MALVIYA NAGAR, SOUTH DELHI",
+      label: `${t('shared.visitUs')}: Malviya Nagar, South Delhi`,
       href: "https://www.google.com/maps/dir/?api=1&destination=28.5376510%2C77.2132260&utm_source=chatgpt.com",
-      description: t('contact.locationDetail'),
-      color: "from-amber-500 to-orange-600",
+      external: true,
     },
   ];
 
@@ -149,78 +132,28 @@ export default function ContactUsSection({ showHeader = true }: { showHeader?: b
   ];
 
   return (
-    <section id="contact" className="relative px-6 py-20 sm:py-24">
+    <section id="contact" className="relative px-3 py-8 sm:px-6 sm:py-16 md:py-20">
       <div className="mx-auto max-w-7xl">
         
         {/* ========================================================= */}
         {/* OUTER / MOTHER CONTACT CONTAINER                          */}
         {/* ========================================================= */}
-        <div className="rounded-[2.5rem] border border-slate-200/80 bg-white/70 p-6 sm:p-10 md:p-12 shadow-2xl shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/70">
+        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-panel p-6 sm:p-10 md:p-12 shadow-lg shadow-slate-900/5 dark:border-slate-800/80 dark:bg-slate-900/70">
           
-          {/* 1. CONTACT US HEADER */}
+          {/* 1. CONTACT US HEADING */}
           {showHeader && (
-            <div className="mb-12 text-center">
-              <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300">
-                <MessageCircle size={14} />
-                {t('contact.badge')}
-              </div>
-              <h2 className="font-[var(--font-anton)] text-4xl uppercase tracking-wide text-slate-900 sm:text-5xl md:text-6xl dark:text-white">
-                {t('contact.title')}
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg font-medium text-slate-600 dark:text-slate-400">
-                {t('contact.subtitle')}
-              </p>
-            </div>
+            <h2 className="mb-6 sm:mb-8 font-display-heading text-[1.6rem] sm:text-4xl lg:text-[2.4rem] leading-[1.1] text-[#111318] dark:text-white">
+              {t('contact.title')}
+            </h2>
           )}
 
-          {/* 2. THREE SMALL INFORMATION CARDS */}
-          <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {contactCards.map((card) => (
-              <a
-                key={card.label}
-                href={card.href}
-                target={card.label === "Visit Us" ? "_blank" : undefined}
-                rel={card.label === "Visit Us" ? "noopener noreferrer" : undefined}
-                className="group relative flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/90"
-              >
-                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${card.color} shadow-md`}>
-                  <card.icon size={22} className="text-white" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    {card.label}
-                  </p>
-                  <p className="mt-0.5 text-base font-bold text-slate-900 dark:text-white">{card.value}</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-400 dark:text-slate-500">
-                    <Clock size={12} /> {card.description}
-                  </p>
-                </div>
-                <ArrowRight
-                  size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 transition group-hover:translate-x-1 group-hover:text-indigo-500 dark:text-slate-600 dark:group-hover:text-indigo-400"
-                />
-              </a>
-            ))}
-          </div>
-
-          {/* 3. DISTINCT INNER CONTAINER ("BRING YOUR BUSINESS ONLINE") */}
+          {/* 2. CONTACT DETAILS + ENQUIRY FORM */}
           <div className="rounded-3xl border border-slate-200/90 bg-white/95 p-6 sm:p-10 md:p-12 shadow-xl backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/95">
-            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
               
               {/* LEFT COLUMN */}
               <div className="lg:col-span-5 space-y-8">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300">
-                    <MessageCircle size={14} />
-                    {t('contact.contactTitle')}
-                  </div>
-
-                  <h3 className="font-[var(--font-anton)] text-3xl uppercase tracking-wide text-slate-900 sm:text-4xl md:text-5xl dark:text-white leading-[0.95]">
-                    {t('contact.bringOnline')}
-                  </h3>
-                </div>
-
-                <div className="space-y-5 pt-2">
+                <div className="space-y-5">
                   {detailsList.map((item, idx) => (
                     <div
                       key={item.label}
@@ -246,14 +179,24 @@ export default function ContactUsSection({ showHeader = true }: { showHeader?: b
                     </div>
                   ))}
                 </div>
+                <div role="group" className="flex items-center gap-2" aria-label="Contact shortcuts">
+                  {contactShortcuts.map(({ icon: Icon, label, href, external }) => (
+                    <a
+                      key={href}
+                      href={href}
+                      aria-label={label}
+                      title={label}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 text-[#111318] transition-colors hover:border-black hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:border-slate-600 dark:text-white"
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
               </div>
 
               {/* RIGHT COLUMN */}
-              <div className="lg:col-span-7 space-y-6">
-                <p className="text-base font-medium leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                  {t('contact.infoPrompt')}
-                </p>
-
+              <div className="lg:col-span-7">
                 {submitted ? (
                   <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white/90 p-12 text-center shadow-sm dark:border-slate-800 dark:bg-slate-800/80">
                     <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/30">

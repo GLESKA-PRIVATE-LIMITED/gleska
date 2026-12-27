@@ -12,7 +12,7 @@ export default function ContactPage() {
       <Navbar />
 
       {/* ── SHARED CONTACT US SECTION (Cards + Form + FAQs) ── */}
-      <ContactUsSection showHeader={false} />
+      <ContactUsSection />
 
       {/* ── FOOTER ── */}
       <SiteFooter />

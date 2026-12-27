@@ -313,7 +313,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     'about.visionP2': 'We envision a world where autonomous digital intelligence takes over heavy administrative, scheduling, and logistical tasks, enabling businesses to scale effortlessly without linear operational costs.',
     'about.visionP3': 'By building an intelligent system that grows with the organization — from automating workforce dispatch to streamlining language processing, worker tracking, and tender submissions, Gleska is establishing the digital foundation for next-generation industrial productivity.',
     'contact.badge': 'GET IN TOUCH',
-    'contact.title': 'CONTACT US',
+    'contact.title': 'Contact Us',
     'contact.subtitle': "Whether you're an employer looking to hire or a worker seeking opportunity — our team is ready to help you 24×7.",
     'contact.heroBadge': 'We\'d love to hear from you',
     'contact.heroTitle': 'Get in Touch',
