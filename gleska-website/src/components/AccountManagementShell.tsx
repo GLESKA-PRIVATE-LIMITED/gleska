@@ -179,7 +179,7 @@ export default function AccountManagementShell({
     base = "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white",
   ) =>
     `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-      linkIsActive(href) ? "bg-blue-600 text-white shadow-xs" : base
+      linkIsActive(href) ? (employer ? "bg-[#080808] text-white shadow-xs" : "bg-blue-600 text-white shadow-xs") : base
     } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${!isSidebarOpen && !mobile ? "justify-center" : ""}`;
 
   const renderLinks = (mobile = false) => (
@@ -227,7 +227,7 @@ export default function AccountManagementShell({
 
   const renderIdentityContent = (mobile: boolean, photoUrl: string | null | undefined) => (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-sm font-bold text-white shadow-xs">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full ${employer ? "bg-[#080808]" : "bg-blue-600"} text-sm font-bold text-white shadow-xs`}>
         {photoUrl ? (
           <Image src={photoUrl} alt="" width={40} height={40} unoptimized className="h-full w-full object-cover" />
         ) : (
@@ -250,7 +250,9 @@ export default function AccountManagementShell({
     const photoUrl = profilePhotoUrl !== undefined ? profilePhotoUrl : user?.profile_photo_url;
     const identityClass = `flex min-w-0 items-center gap-3 rounded-xl px-2 py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
       active
-        ? "bg-blue-50 ring-1 ring-blue-200 dark:bg-blue-950/40 dark:ring-blue-900"
+        ? employer
+          ? "bg-slate-100 ring-1 ring-slate-300 dark:bg-slate-800 dark:ring-slate-700"
+          : "bg-blue-50 ring-1 ring-blue-200 dark:bg-blue-950/40 dark:ring-blue-900"
         : "hover:bg-slate-100 dark:hover:bg-slate-800"
     } ${!isSidebarOpen && !mobile ? "justify-center" : ""}`;
 

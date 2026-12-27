@@ -1923,7 +1923,7 @@ export default function EmployerDashboard() {
                       onClick={() => setCreateJobTab("ai")}
                       className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                         createJobTab === "ai"
-                          ? "bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-blue-300"
+                          ? "bg-[#080808] text-white shadow-sm dark:bg-white dark:text-slate-900"
                           : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                       }`}
                     >
@@ -1936,7 +1936,7 @@ export default function EmployerDashboard() {
                       onClick={() => setCreateJobTab("manual")}
                       className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                         createJobTab === "manual"
-                          ? "bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-blue-300"
+                          ? "bg-[#080808] text-white shadow-sm dark:bg-white dark:text-slate-900"
                           : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                       }`}
                     >
