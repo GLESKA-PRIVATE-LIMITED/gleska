@@ -94,6 +94,8 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   keys, headers and domains unchanged; the Android app still shows the old name). Public pages
   share one studio-black footer (`components/landing/SiteFooter.tsx`): utility bar (social,
   phone/email/location reveal, Terms/Privacy/Delete Account), oversized GOLESKA wordmark, copyright.
+  The About section (`components/landing/AboutSection.tsx`, on `/` and `/about`) is two cards,
+  About Us and Our Vision; the text is English only (`about.us*`, `about.ourVision*` keys).
 
 ## Waiting on the owner
 - Add a verified price for `gemini-embedding-001` in /admin/billing for semantic document search.
