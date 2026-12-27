@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { isAxiosError } from "axios";
@@ -13,7 +12,6 @@ import {
   MapPin,
   Plus,
   Trash2,
-  User,
   X,
   ArrowRight,
   ChevronRight,
@@ -34,7 +32,6 @@ import {
   Plug,
 } from "lucide-react";
 import { toast } from "sonner";
-import Link from "next/link";
 import apiClient from "@/lib/api";
 import { formatSubscriptionExpiry, isSubscriptionActive } from "@/lib/subscription";
 import { getLocationErrorMessage, watchBrowserLocation } from "@/lib/location";
@@ -1855,58 +1852,11 @@ export default function EmployerDashboard() {
     >
       <div className="flex-1 min-w-0">
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
-          {/* Welcome Card */}
-          <section className="mb-8 rounded-3xl bg-linear-to-br from-blue-50 to-indigo-50 p-5 sm:p-8 dark:from-blue-950/20 dark:to-indigo-950/20 border border-blue-200 dark:border-blue-800">
-            <div className="flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
-                  Welcome back
-                </p>
-                <h1 className="mt-1 font-(--font-anton) text-2xl sm:text-4xl uppercase text-slate-900 dark:text-white">
-                  {employerProfile?.contact_person_name || user.name}
-                </h1>
-                <p className="mt-2 text-sm sm:text-base text-blue-700 dark:text-blue-300">
-                  {formatEmployerType(employerProfile?.employer_type)}
-                </p>
-              </div>
-              <Link
-                href="/employer/company-profile"
-                className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-white shadow-lg"
-                title="View profile"
-              >
-                {displayedProfilePhotoUrl ? (
-                  <Image
-                    src={displayedProfilePhotoUrl}
-                    alt="Employer profile image"
-                    width={80}
-                    height={80}
-                    className="h-full w-full object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <User size={40} />
-                )}
-              </Link>
-            </div>
-          </section>
-
           {/* Summary Cards */}
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Subscription */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold">Subscription</h2>
-                <CheckCircle2
-                  size={20}
-                  className={
-                    (employerProfile?.employer_type === "INDIVIDUAL"
-                      ? !employerProfile.commission_required_for_next_worker
-                      : Boolean(employerProfile?.trial_active || employerProfile?.subscription_active))
-                      ? "text-emerald-600"
-                      : "text-amber-600"
-                  }
-                />
-              </div>
+              <h2 className="font-bold">Subscription</h2>
               {employerProfile?.employer_type === "INDIVIDUAL" ? (
                 <>
                   <p className="mt-5 text-xl font-bold text-slate-900 dark:text-white">
@@ -1923,44 +1873,31 @@ export default function EmployerDashboard() {
                 </>
               ) : (
                 <>
-                  <p className="mt-5 text-xl font-bold text-slate-900 dark:text-white">
+                  <p className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
                     {employerProfile?.trial_active ? "FREE TRIAL ACTIVE" : employerProfile?.subscription_active ? "Active" : employerProfile?.payment_required ? "Payment Required" : "Not Active"}
                   </p>
                   {formatSubscriptionExpiry(employerProfile?.subscription_valid_until) || formatSubscriptionExpiry(employerProfile?.trial_ends_at) ? (
                     <p className="mt-1 text-sm text-slate-500">Active until {formatSubscriptionExpiry(employerProfile?.subscription_valid_until) || formatSubscriptionExpiry(employerProfile?.trial_ends_at)}</p>
                   ) : null}
-                  <p className="mt-1 text-sm text-slate-500">Business subscription · ₹2,000 / 30 days</p>
+                  <p className="mt-1 text-sm text-slate-500">Business Subscription</p>
                 </>
               )}
             </section>
 
-            {/* Active Jobs Card */}
+            {/* Active Employees: distinct workers hired (accepted) on this business's live jobs —
+                active_count from /api/v1/employers/me/available-worker-count. */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold">Active Jobs</h2>
-                <Briefcase size={20} className="text-blue-600" />
-              </div>
+              <h2 className="font-bold">Active Employees</h2>
               <p className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
-                {jobs.filter((job) => !["CANCELLED", "COMPLETED"].includes(job.status)).length}
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                {jobs.length === 0 ? "Post a job to get started" : "Active employer jobs"}
+                {activeWorkerCount}
               </p>
             </section>
 
             {/* Available Matches Card */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold">Available matches</h2>
-                <Users size={20} className="text-indigo-600" />
-              </div>
+              <h2 className="font-bold">Available Matches</h2>
               <p className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
                 {availableWorkerCount}
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                {jobs.length === 0
-                  ? "Post a job to see eligible workers"
-                  : "Eligible, unselected workers across current jobs"}
               </p>
             </section>
           </div>
@@ -1975,12 +1912,7 @@ export default function EmployerDashboard() {
 
                 {/* Left: title + tabs */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-                      <Briefcase size={20} />
-                    </div>
-                    <h2 className="font-bold text-slate-900 dark:text-white">{jobFormCopy.createJobTitle}</h2>
-                  </div>
+                  <h2 className="font-bold text-slate-900 dark:text-white">{jobFormCopy.createJobTitle}</h2>
 
                   {/* Tabs */}
                   <div role="tablist" className="flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
@@ -1995,7 +1927,6 @@ export default function EmployerDashboard() {
                           : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                       }`}
                     >
-                      <Sparkles size={13} />
                       AI Assistant
                     </button>
                     <button
@@ -2009,7 +1940,6 @@ export default function EmployerDashboard() {
                           : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                       }`}
                     >
-                      <Briefcase size={13} />
                       Manual Form
                     </button>
                   </div>
@@ -2057,9 +1987,6 @@ export default function EmployerDashboard() {
                     <div className="flex flex-none flex-col gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                            <Sparkles size={14} />
-                          </div>
                           <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                             AI Assistant
                           </h3>
@@ -2073,16 +2000,16 @@ export default function EmployerDashboard() {
                             type="button"
                             onClick={startNewHiringConversation}
                             disabled={isHiringAgentSending || isHiringConversationLoading}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
+                            className="btn-mono inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer"
                             title="Start new conversation"
                           >
                             <RotateCcw size={11} />
-                            <span className="hidden sm:inline">New chat</span>
+                            <span className="hidden sm:inline">New Chat</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => router.push("/employer/connectors")}
-                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300 cursor-pointer"
+                            className="btn-mono inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 cursor-pointer"
                             title="Manage AI connectors"
                           >
                             <Plug size={11} />

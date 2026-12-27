@@ -34,8 +34,8 @@
   /* Major section headings: Archivo Expanded SemiBold (font from next/font, see app/layout.tsx). */
   /* Primary monochrome action (Sign In, Login, Logout, Send Message, Join). */
   .btn-mono {
-    background-color: #000000;
-    border-color: #000000;
+    background-color: #080808;
+    border-color: #080808;
     color: #ffffff;
   }
   .btn-mono:hover:not(:disabled) {

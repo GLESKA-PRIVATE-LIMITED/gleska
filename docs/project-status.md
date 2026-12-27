@@ -95,6 +95,12 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   share one studio-black footer (`components/landing/SiteFooter.tsx`): utility bar (social,
   phone/email/location links with hover/focus tooltips, Terms/Privacy/Delete Account), oversized
   GOLESKA wordmark, copyright. Contact details live in `lib/contact-info.ts` (footer + contact section).
+- Hiring dashboard (website, 2026-12-27): no welcome banner; summary cards Subscription / Active
+  Employees (`active_count` from `/employers/me/available-worker-count` = distinct hired workers on
+  SEARCHING/FILLED jobs) / Available Matches, no icons or price line. Employer sidebar
+  (`AccountManagementShell`, kind="employer" only): Home first, GOLESKA wordmark
+  (`components/brand/GoleskaWordmark`, shared with the navbar), company block opens a Profile/Logout
+  menu. Worker sidebar unchanged; mobile app not yet updated to match.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,
   versionCode 4 / 1.0.3. Not yet built as AAB or published.
