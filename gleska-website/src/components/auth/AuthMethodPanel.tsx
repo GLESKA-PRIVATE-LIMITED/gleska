@@ -472,7 +472,7 @@ export default function AuthMethodPanel({ role, accountType = "BUSINESS", initia
         <button
           type="submit"
           disabled={submitting || (mode === "signup" && !isManualSignupComplete)}
-          className={`flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 ${compact ? "py-3" : "py-3.5"} text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed`}
+          className={`btn-mono flex w-full items-center justify-center gap-2 rounded-full border ${compact ? "py-3" : "py-3.5"} text-sm font-bold transition disabled:opacity-50 disabled:cursor-not-allowed`}
         >
           {submitting && <Loader2 size={16} className="animate-spin" />}
           {mode === "signup" ? t('auth.signupButton') : loginMethod === "mobile" ? t('auth.sendMobileOtpButton') : t('auth.loginButton')}
@@ -601,7 +601,7 @@ export default function AuthMethodPanel({ role, accountType = "BUSINESS", initia
             </div>
             <form onSubmit={verifySignupOTP} className="space-y-5">
               <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" aria-label="6-digit verification code" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center text-2xl font-bold tracking-[0.45em] text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500" />
-              <button type="submit" disabled={submitting || otp.length !== 6} className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 py-3.5 font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50">{submitting && <Loader2 size={17} className="animate-spin" />} {submitting ? t('shared.verifying') : otpPurpose === "signup" ? t('shared.verifyCreate') : t('shared.verifySignIn')}</button>
+              <button type="submit" disabled={submitting || otp.length !== 6} className="btn-mono flex w-full items-center justify-center gap-2 rounded-full border py-3.5 font-bold transition disabled:cursor-not-allowed disabled:opacity-50">{submitting && <Loader2 size={17} className="animate-spin" />} {submitting ? t('shared.verifying') : otpPurpose === "signup" ? t('shared.verifyCreate') : t('shared.verifySignIn')}</button>
               <div className="flex items-center justify-between text-xs"><button type="button" onClick={clearOtpTransaction} className="font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">{t('nav.cancel')}</button><button type="button" disabled={countdown > 0 || submitting} onClick={resendSignupOTP} className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50">{countdown > 0 ? t('shared.resendIn', { seconds: countdown }) : t('shared.resendOtp')}</button></div>
             </form>
           </div>

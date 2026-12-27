@@ -95,7 +95,9 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   share one studio-black footer (`components/landing/SiteFooter.tsx`): utility bar (social,
   phone/email/location reveal, Terms/Privacy/Delete Account), oversized GOLESKA wordmark, copyright.
   The About section (`components/landing/AboutSection.tsx`, on `/` and `/about`) is two cards,
-  About Us and Our Vision; the text is English only (`about.us*`, `about.ourVision*` keys).
+  About Us and Our Vision, one paragraph each; English only (`about.usText`, `about.ourVision*`).
+  Contact and Terms have no hero banner. Sign In / Login / Logout / Send Message / Join use the
+  `.btn-mono` style (solid black, `globals.css`).
 
 ## Waiting on the owner
 - Add a verified price for `gemini-embedding-001` in /admin/billing for semantic document search.

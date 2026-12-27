@@ -67,12 +67,9 @@ export default function Navbar({
     { href: "/terms", label: t('nav.terms') || "Terms", active: pathname === "/terms" },
   ];
 
-  const contextualActionClass = (isMobile: boolean, tone: "default" | "danger" = "default") =>
-    `inline-flex ${isMobile ? "min-h-10 w-full" : "min-h-9"} items-center justify-center gap-1.5 rounded-full border ${
-      tone === "danger"
-        ? "border-slate-200 bg-white text-rose-600 hover:border-rose-300 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:border-rose-500 dark:hover:bg-rose-950/30"
-        : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-500 dark:hover:text-indigo-400"
-    } px-3.5 py-1.5 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900`;
+  // Sign In / Logout / Back to Sign In share one solid black style.
+  const contextualActionClass = (isMobile: boolean) =>
+    `btn-mono inline-flex ${isMobile ? "min-h-10 w-full" : "min-h-9"} items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900`;
 
   // Unified contextual right-side action rendering
   const renderContextualAction = (isMobile = false) => {
@@ -92,7 +89,7 @@ export default function Navbar({
               void logout();
             }}
             disabled={isLoggingOut}
-            className={contextualActionClass(true, "danger")}
+            className={contextualActionClass(true)}
           >
             <LogOut size={15} />
             <span>{t('nav.logout') || "Logout"}</span>
@@ -105,7 +102,7 @@ export default function Navbar({
           type="button"
           onClick={() => void logout()}
           disabled={isLoggingOut}
-          className={contextualActionClass(false, "danger")}
+          className={contextualActionClass(false)}
           title={t('nav.logout') || "Logout"}
         >
           <LogOut size={15} />
@@ -179,9 +176,7 @@ export default function Navbar({
       <Link
         href="/auth/signin"
         onClick={() => isMobile && setMobileMenuOpen(false)}
-        className={`${contextualActionClass(isMobile)} ${
-          pathname === "/auth/signin" ? "border-indigo-500 text-indigo-600 dark:border-indigo-500 dark:text-indigo-400" : ""
-        } ${!isMobile ? "h-9 w-9 p-0 sm:w-auto sm:px-3.5 sm:py-1.5" : ""}`}
+        className={`${contextualActionClass(isMobile)} ${!isMobile ? "h-9 w-9 p-0 sm:w-auto sm:px-3.5 sm:py-1.5" : ""}`}
         aria-label={t('nav.signIn') || "Sign In"}
         title={t('nav.signIn') || "Sign In"}
       >

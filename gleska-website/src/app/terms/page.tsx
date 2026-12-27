@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { ArrowLeft, FileText, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 import SiteFooter from "@/components/landing/SiteFooter";
 import { useLanguage } from "@/context/LanguageContext";
@@ -37,36 +36,17 @@ export default function TermsPage() {
     <div className="relative min-h-screen overflow-x-clip bg-site font-sans text-slate-900 selection:bg-indigo-500 selection:text-white dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-6 py-16 sm:py-20 md:py-24">
-          <Link
-            href="/"
-            className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-white"
-          >
-            <ArrowLeft size={16} /> {t('terms.back')}
-          </Link>
-
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/90 backdrop-blur">
-              <FileText size={14} />
-              {t('terms.badge')}
-            </div>
-            <h1 className="font-[var(--font-anton)] text-4xl uppercase leading-[0.95] tracking-wide sm:text-6xl md:text-7xl">
-              {t('terms.title')}
-            </h1>
-            <p className="max-w-2xl text-base font-medium leading-relaxed text-white/75 sm:text-lg">
-              {t('terms.subtitle')}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="relative px-6 py-16 sm:py-20">
+      <section className="relative px-3 py-8 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 sm:p-12 md:p-16 shadow-2xl shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/90 space-y-12">
+            <header className="space-y-3">
+              <h1 className="font-display-heading text-[1.6rem] leading-[1.1] text-[#111318] sm:text-4xl lg:text-[2.4rem] dark:text-white">
+                {t('terms.title')}
+              </h1>
+              <p className="text-sm font-medium leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+                {t('terms.subtitle')}
+              </p>
+            </header>
             <div className="flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs font-semibold text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-200">
               <Shield size={18} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
               <span>

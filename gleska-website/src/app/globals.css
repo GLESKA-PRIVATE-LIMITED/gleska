@@ -32,6 +32,21 @@
 
 @layer utilities {
   /* Major section headings: Archivo Expanded SemiBold (font from next/font, see app/layout.tsx). */
+  /* Primary monochrome action (Sign In, Login, Logout, Send Message, Join). */
+  .btn-mono {
+    background-color: #000000;
+    border-color: #000000;
+    color: #ffffff;
+  }
+  .btn-mono:hover:not(:disabled) {
+    background-color: #252525;
+    border-color: #252525;
+    color: #ffffff;
+  }
+  .btn-mono svg {
+    color: #ffffff;
+  }
+
   .font-display-heading {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
     font-stretch: 125%;

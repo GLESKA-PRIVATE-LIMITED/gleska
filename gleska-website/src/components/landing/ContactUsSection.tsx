@@ -354,7 +354,7 @@ export default function ContactUsSection({ showHeader = true }: { showHeader?: b
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 via-pink-500 to-indigo-600 px-8 py-3.5 text-base font-bold text-white shadow-lg shadow-orange-500/25 transition hover:opacity-95 active:scale-95 disabled:opacity-60"
+                        className="btn-mono inline-flex items-center justify-center gap-2 rounded-full border px-8 py-3.5 text-base font-bold transition active:scale-95 disabled:opacity-60"
                         id="contact-submit-btn"
                       >
                         {submitting ? (
