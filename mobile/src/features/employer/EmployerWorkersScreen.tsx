@@ -118,9 +118,9 @@ function formatWage(value?: number | string | null) {
 
 function requestError(error: unknown) {
   if (error instanceof ApiError && error.detail === "WORKER_DIRECTORY_FAILED") {
-    return "We couldn't load workers right now.";
+    return "We couldn't load employees right now.";
   }
-  return error instanceof Error ? error.message : "We couldn't load workers right now.";
+  return error instanceof Error ? error.message : "We couldn't load employees right now.";
 }
 
 function WorkerDetails({ worker, onClose }: { worker: WorkerRecord; onClose: () => void }) {
@@ -134,9 +134,9 @@ function WorkerDetails({ worker, onClose }: { worker: WorkerRecord; onClose: () 
 
   return (
     <div className="employer-worker-dialog-backdrop">
-      <button className="employer-worker-dialog-scrim" type="button" onClick={onClose} aria-label="Close worker details" />
+      <button className="employer-worker-dialog-scrim" type="button" onClick={onClose} aria-label="Close employee details" />
       <section className="employer-worker-dialog" role="dialog" aria-modal="true" aria-labelledby="employer-worker-dialog-title">
-        <button className="employer-worker-dialog-close" type="button" onClick={onClose} aria-label="Close worker details">
+        <button className="employer-worker-dialog-close" type="button" onClick={onClose} aria-label="Close employee details">
           <X size={20} />
         </button>
         <div className="employer-worker-dialog-heading">
@@ -160,7 +160,7 @@ function WorkerDetails({ worker, onClose }: { worker: WorkerRecord; onClose: () 
             <p>{worker.skills.map(titleCase).join(" · ")}</p>
           </div>
         )}
-        <p className="employer-worker-dialog-note">Hiring actions remain available through job-specific worker matching.</p>
+        <p className="employer-worker-dialog-note">Hiring actions remain available through job-specific employee matching.</p>
       </section>
     </div>
   );
@@ -233,14 +233,12 @@ export default function EmployerWorkersScreen() {
     <EmployerMobileShell name={user.name} employerType={user.employer_type} profilePhotoUrl={user.profile_photo_url}>
       <main className="employer-dashboard employer-workers-page">
         <header className="employer-workers-heading">
-          <p className="employer-eyebrow">Employer workspace</p>
-          <h1>Work history</h1>
-          <p>Workers engaged through your jobs and their recorded work details.</p>
+          <h1>Employee History</h1>
         </header>
 
         <form className="employer-workers-filters employer-section-card" onSubmit={applyFilters}>
           <label className="employer-workers-field">
-            <span>Search workers</span>
+            <span>Search Employees</span>
             <span className="employer-workers-search">
               <Search size={18} aria-hidden="true" />
               <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Name, trade, or skill" />
@@ -298,7 +296,7 @@ export default function EmployerWorkersScreen() {
                 <input type="number" min="0" value={filters.max_wage} onChange={(event) => updateFilter("max_wage", event.target.value)} placeholder="Amount" />
               </label>
               <label className="employer-workers-field">
-                <span>Sort workers</span>
+                <span>Sort employees</span>
                 <select value={filters.sort} onChange={(event) => updateFilter("sort", event.target.value)}>
                   <option value="name_asc">Name A-Z</option>
                   <option value="name_desc">Name Z-A</option>
@@ -317,7 +315,7 @@ export default function EmployerWorkersScreen() {
         {loading && (
           <div className="employer-workers-state" role="status">
             <LoaderCircle size={20} className="spin" />
-            <span>Loading your work history...</span>
+            <span>Loading employee history...</span>
           </div>
         )}
         {!loading && error && (
@@ -329,17 +327,17 @@ export default function EmployerWorkersScreen() {
         {!loading && !error && workers?.items.length === 0 && (
           <div className="employer-workers-state employer-workers-empty">
             <Users size={32} aria-hidden="true" />
-            <h2>No workers have worked with you yet.</h2>
-            <p>Workers will appear here after they are connected to one of your jobs.</p>
+            <h2>No employees have worked for you yet.</h2>
+            <p>Employee records will appear here once they are connected to one of your jobs.</p>
             {Object.entries(submittedFilters).some(([key, value]) => key !== "sort" && Boolean(value)) && (
               <button type="button" className="employer-secondary-button" onClick={clearFilters}>Clear filters</button>
             )}
           </div>
         )}
         {!loading && !error && workers && workers.items.length > 0 && (
-          <section className="employer-workers-results" aria-label="Worker work history">
+          <section className="employer-workers-results" aria-label="Employee history">
             <div className="employer-workers-count">
-              <strong>{workers.total} work history record{workers.total === 1 ? "" : "s"}</strong>
+              <strong>{workers.total} employee record{workers.total === 1 ? "" : "s"}</strong>
               <span>Page {workers.page} of {Math.max(1, Math.ceil(workers.total / workers.limit))}</span>
             </div>
             {workers.items.map((worker) => {
@@ -352,7 +350,7 @@ export default function EmployerWorkersScreen() {
                       {worker.profile_photo_url ? <img src={worker.profile_photo_url} alt="" /> : worker.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="employer-worker-record-person">
-                      <h2>{worker.name}{worker.is_verified && <BadgeCheck size={17} aria-label="Verified worker" />}</h2>
+                      <h2>{worker.name}{worker.is_verified && <BadgeCheck size={17} aria-label="Verified employee" />}</h2>
                       <p>{worker.trade_id || "Trade not specified"}</p>
                     </div>
                   </div>
@@ -388,7 +386,7 @@ export default function EmployerWorkersScreen() {
                 </article>
               );
             })}
-            <nav className="employer-workers-pagination" aria-label="Worker history pages">
+            <nav className="employer-workers-pagination" aria-label="Employee history pages">
               <button type="button" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>
                 <ChevronLeft size={17} aria-hidden="true" /> Previous
               </button>

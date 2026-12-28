@@ -35,6 +35,9 @@ type Job = {
   title: string;
   headcount_required: number;
   max_daily_salary?: number | string | null;
+  wage_amount?: number | string | null;
+  wage_period?: WagePeriod | null;
+  wage_period_days?: number | null;
   min_experience?: number | string | null;
   work_duration_days?: number | null;
   work_timing?: string | null;
@@ -76,7 +79,7 @@ type HiringAgentConversation = {
   candidate_result_status: "FOUND" | "NO_MATCHES" | "NOT_RETRIEVED" | "FAILED";
   candidate_result_note?: string | null;
   candidate_retrieved_at?: string | null;
-  job_draft: { title?: string | null; headcount_required?: number | null; max_daily_salary?: number | null; min_experience?: number | null; work_duration_days?: number | null; work_timing?: string | null; trade_id?: string | null; required_skills: string[] };
+  job_draft: { title?: string | null; headcount_required?: number | null; max_daily_salary?: number | null; wage_amount?: number | null; wage_period?: WagePeriod | null; wage_period_days?: number | null; min_experience?: number | null; work_duration_days?: number | null; work_timing?: string | null; trade_id?: string | null; required_skills: string[] };
   job_site_id?: string | null;
   job_site_name?: string | null;
   job_confirmation_token?: string | null;
@@ -121,6 +124,33 @@ function statusLabel(status: string) {
   return status.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+// Wage periods — same rules as the website and backend (gleska-backend-f/app/schemas/job.py):
+// the API stores the wage as entered and derives the per-day figure used for matching.
+type WagePeriod = "DAY" | "WEEK" | "MONTH" | "YEAR" | "CUSTOM";
+const WAGE_PERIOD_OPTIONS: { value: WagePeriod; label: string }[] = [
+  { value: "DAY", label: "Per day" },
+  { value: "WEEK", label: "Per week" },
+  { value: "MONTH", label: "Per month" },
+  { value: "YEAR", label: "Per year" },
+  { value: "CUSTOM", label: "Custom days" },
+];
+const WAGE_PERIOD_WORKING_DAYS: Record<Exclude<WagePeriod, "CUSTOM">, number> = { DAY: 1, WEEK: 6, MONTH: 26, YEAR: 312 };
+
+function dailyWageEquivalent(amount: number, period: WagePeriod, customDays?: number | null): number | null {
+  const days = period === "CUSTOM" ? Number(customDays) : WAGE_PERIOD_WORKING_DAYS[period];
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(days) || days < 1) return null;
+  return Math.round((amount / days) * 100) / 100;
+}
+
+/** Wage as entered, e.g. "₹25,000 / month"; older jobs fall back to per day. */
+function enteredWage(source: { wage_amount?: number | string | null; wage_period?: WagePeriod | null; wage_period_days?: number | null; max_daily_salary?: number | string | null }) {
+  const amount = source.wage_amount ?? source.max_daily_salary;
+  if (amount == null || !Number.isFinite(Number(amount))) return "Not specified";
+  const period = source.wage_amount != null ? source.wage_period || "DAY" : "DAY";
+  const unit = period === "CUSTOM" ? `${source.wage_period_days} days` : { DAY: "day", WEEK: "week", MONTH: "month", YEAR: "year" }[period];
+  return `${money(amount)} / ${unit}`;
+}
+
 function money(value?: number | string | null) {
   if (value == null) return "Not specified";
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value));
@@ -152,6 +182,8 @@ export default function EmployerDashboardScreen() {
   const [jobTitle, setJobTitle] = useState("");
   const [headcount, setHeadcount] = useState("1");
   const [dailyWage, setDailyWage] = useState("");
+  const [wagePeriod, setWagePeriod] = useState<WagePeriod>("DAY");
+  const [wagePeriodDays, setWagePeriodDays] = useState("");
   const [duration, setDuration] = useState("");
   const [experience, setExperience] = useState("0");
   const [workTiming, setWorkTiming] = useState("");
@@ -470,10 +502,12 @@ export default function EmployerDashboardScreen() {
     setError("");
     setNotice("");
     if (submitting.current) return;
+    const customDays = Number(wagePeriodDays);
+    const customDaysValid = wagePeriod !== "CUSTOM" || (Number.isInteger(customDays) && customDays >= 1 && customDays <= 366);
     if (!jobTitle.trim() || jobTitle.trim().length > 120 || !siteId || Number(headcount) < 1 || Number(headcount) > 1000
-      || Number(dailyWage) <= 0 || Number(dailyWage) > 1000000 || Number(duration) < 1 || Number(duration) > 365
+      || Number(dailyWage) <= 0 || Number(dailyWage) > 100000000 || !customDaysValid || Number(duration) < 1 || Number(duration) > 365
       || Number(experience) < 0 || Number(experience) > 100 || !workTiming.trim()) {
-      setError("Check each required field. Title, site, workers (1–1,000), pay, duration (1–365 days), experience (0–100 years), and work timing are required.");
+      setError("Check each required field. Employee type, site, employees needed (1–1,000), wages (custom days 1–366), duration (1–365 days), experience (0–100 years), and working hours are required.");
       return;
     }
     submitting.current = true;
@@ -481,9 +515,15 @@ export default function EmployerDashboardScreen() {
     try {
       const created = await apiPost<Job>("/api/v1/jobs", {
         job_site_id: siteId,
+        // Employee type is both the job title and the trade used for matching.
         title: jobTitle.trim(),
+        trade_id: jobTitle.trim(),
         headcount_required: Number(headcount),
-        max_daily_salary: Number(dailyWage),
+        wage_amount: Number(dailyWage),
+        wage_period: wagePeriod,
+        ...(wagePeriod === "CUSTOM" ? { wage_period_days: customDays } : {}),
+        // Also sent for older backends; the current API recomputes it from the wage period.
+        max_daily_salary: dailyWageEquivalent(Number(dailyWage), wagePeriod, customDays),
         work_duration_days: Number(duration),
         work_timing: workTiming.trim(),
         min_experience: Number(experience),
@@ -493,13 +533,15 @@ export default function EmployerDashboardScreen() {
       setJobTitle("");
       setHeadcount("1");
       setDailyWage("");
+      setWagePeriod("DAY");
+      setWagePeriodDays("");
       setDuration("");
       setExperience("0");
       setWorkTiming("");
       setSkills([]);
       setSkillInput("");
       setShowJobForm(false);
-      setNotice("Job posted successfully.");
+      setNotice("Search started. Matching employees will appear under your jobs.");
       try { await reloadSummaries(); } catch (refreshError) { setError(`Job was created, but dashboard refresh failed: ${errorText(refreshError)}`); }
     } catch (requestError) {
       setError(errorText(requestError));
@@ -790,7 +832,7 @@ export default function EmployerDashboardScreen() {
       </section>
 
       <section className="employer-section-card" id="create-job">
-        <div className="employer-section-heading"><div><p className="employer-eyebrow">Hiring</p><h2>Create a job</h2></div><button className="employer-primary-button" type="button" onClick={() => { setShowJobForm((value) => !value); setShowSiteForm(false); }}><Plus size={17} />{showJobForm ? "Close form" : "New job"}</button></div>
+        <div className="employer-section-heading"><div><p className="employer-eyebrow">Hiring</p><h2>Find Employees</h2></div><button className="employer-primary-button" type="button" onClick={() => { setShowJobForm((value) => !value); setShowSiteForm(false); }}><Plus size={17} />{showJobForm ? "Close form" : "New job"}</button></div>
         {showJobForm && <>
           <div className="employer-mode-tabs" role="tablist" aria-label="Job creation method">
             <button type="button" role="tab" aria-selected={jobCreationMode === "manual"} className={jobCreationMode === "manual" ? "is-active" : ""} onClick={() => setJobCreationMode("manual")}>Manual form</button>
@@ -804,7 +846,7 @@ export default function EmployerDashboardScreen() {
                 disabled={assistantLoading || Boolean(jobsLoadError)}
                 onChange={(event) => selectAssistantJob(event.target.value)}
               >
-                <option value="">Draft a new job</option>
+                <option value="">New requirement</option>
                 {assistantEligibleJobs.map((job) => <option key={job.id} value={job.id}>{job.title}</option>)}
                 {assistantSelectedJobId && !assistantSelectedJobIsEligible && (
                   <option value={assistantSelectedJobId} disabled>
@@ -836,19 +878,19 @@ export default function EmployerDashboardScreen() {
             {!sites.length && <p className="employer-inline-note">Add a work site before confirming a job.</p>}
             {assistantError && <div className="employer-alert is-error" role="alert"><AlertCircle size={17} /><span>{assistantError}</span>{assistantConversation?.conversation_id && <button type="button" onClick={() => void reloadAssistantConversation()} disabled={assistantLoading}>Reload saved conversation</button>}<button type="button" onClick={() => setAssistantError("")} aria-label="Dismiss assistant error"><X size={17} /></button></div>}
             <div className="employer-assistant-messages" aria-live="polite">
-              {(assistantConversation?.history?.length ? assistantConversation.history : [{ role: "assistant" as const, content: "Tell me what kind of job you need. I can help shape a job draft and discuss current candidates." }]).map((message, index) =>
+              {(assistantConversation?.history?.length ? assistantConversation.history : [{ role: "assistant" as const, content: "Tell me which employees you need, or ask about one of your existing jobs. I can prepare the requirement and show matching candidates." }]).map((message, index) =>
                 <div key={`${index}-${message.role}`} className={`employer-chat-message ${message.role}`}><span>{message.content}</span></div>)}
               {assistantLoading && <p className="employer-inline-note"><LoaderCircle size={15} className="spin" />Assistant is working…</p>}
             </div>
             <form className="employer-assistant-compose" onSubmit={(event) => { event.preventDefault(); void sendAssistantMessage(); }}>
-              <input maxLength={4000} value={assistantInput} onChange={(event) => setAssistantInput(event.target.value)} placeholder="Describe the job, wage, workers, or timing…" disabled={assistantLoading} />
+              <input maxLength={4000} value={assistantInput} onChange={(event) => setAssistantInput(event.target.value)} placeholder="Describe the employees you need…" disabled={assistantLoading} />
               <button className="employer-primary-button" type="submit" disabled={assistantLoading || !assistantInput.trim()} aria-label="Send message"><Send size={17} /></button>
             </form>
             {assistantConversation && <div className="employer-assistant-draft">
               <div><p className="employer-eyebrow">Draft preview</p><h3>{assistantConversation.job_draft.title || "Job details are being gathered"}</h3></div>
               <dl>
-                <div><dt>Workers</dt><dd>{assistantConversation.job_draft.headcount_required ?? "Not specified"}</dd></div>
-                <div><dt>Daily wage</dt><dd>{assistantConversation.job_draft.max_daily_salary == null ? "Not specified" : money(assistantConversation.job_draft.max_daily_salary)}</dd></div>
+                <div><dt>Employees</dt><dd>{assistantConversation.job_draft.headcount_required ?? "Not specified"}</dd></div>
+                <div><dt>Wages</dt><dd>{enteredWage(assistantConversation.job_draft)}</dd></div>
                 <div><dt>Duration</dt><dd>{assistantConversation.job_draft.work_duration_days == null ? "Not specified" : `${assistantConversation.job_draft.work_duration_days} days`}</dd></div>
                 <div><dt>Experience</dt><dd>{assistantConversation.job_draft.min_experience == null ? "Not specified" : `${assistantConversation.job_draft.min_experience} years`}</dd></div>
                 <div><dt>Work timing</dt><dd>{assistantConversation.job_draft.work_timing || "Not specified"}</dd></div>
@@ -892,16 +934,26 @@ export default function EmployerDashboardScreen() {
               {assistantCandidateDecisionError && <p className="employer-alert is-error" role="alert">{assistantCandidateDecisionError}</p>}
             </div>}
           </div> : <form className="employer-form-grid" onSubmit={(event) => void submitJob(event)}>
-          <label className="employer-field employer-field-wide">Job title<input required maxLength={120} value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} placeholder="e.g. Construction worker" /></label>
+          <label className="employer-field employer-field-wide">Employee type<input required maxLength={120} list="employer-employee-types" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} placeholder="e.g. Electrician, CNC Operator, Welder, Helper" /></label>
+          <datalist id="employer-employee-types">{["Electrician", "Plumber", "Carpenter", "Mason", "Painter", "Welder", "Fitter", "CNC Operator", "Helper", "Driver", "Cook", "AC Technician", "Housekeeping", "Security Guard", "Labourer"].map((type) => <option key={type} value={type} />)}</datalist>
           <label className="employer-field">Work site<select required value={siteId} onChange={(event) => setSiteId(event.target.value)}><option value="">Select a work site</option>{sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}</select></label>
           <button className="employer-subtle-button" type="button" onClick={() => { setShowSiteForm(true); document.getElementById("employer-sites")?.scrollIntoView({ behavior: "smooth" }); }}>Add work site</button>
-          <label className="employer-field">Workers needed<input required type="number" min="1" max="1000" value={headcount} onChange={(event) => setHeadcount(event.target.value)} /></label>
-          <label className="employer-field">Daily wage (₹)<input required type="number" min="1" max="1000000" value={dailyWage} onChange={(event) => setDailyWage(event.target.value)} /></label>
+          <label className="employer-field">Employees needed<input required type="number" min="1" max="1000" value={headcount} onChange={(event) => setHeadcount(event.target.value)} placeholder="Number of employees needed" /></label>
+          <div className="employer-field">
+            <label htmlFor="employer-wage-amount">Wages (₹)</label>
+            <div className="employer-wage-row">
+              <input id="employer-wage-amount" required type="number" min="1" max="100000000" inputMode="decimal" value={dailyWage} onChange={(event) => setDailyWage(event.target.value)} placeholder="Amount" />
+              <select aria-label="Wage period" value={wagePeriod} onChange={(event) => { const period = event.target.value as WagePeriod; setWagePeriod(period); if (period !== "CUSTOM") setWagePeriodDays(""); }}>
+                {WAGE_PERIOD_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </div>
+            {wagePeriod === "CUSTOM" && <label className="employer-wage-days">Covers<input required type="number" inputMode="numeric" min="1" max="366" step="1" value={wagePeriodDays} onChange={(event) => setWagePeriodDays(event.target.value)} placeholder="Days" aria-label="Number of days the wage covers" />days</label>}
+          </div>
           <label className="employer-field">Duration (days)<input required type="number" min="1" max="365" value={duration} onChange={(event) => setDuration(event.target.value)} /></label>
           <label className="employer-field">Minimum experience (years)<input required type="number" min="0" max="100" step="0.1" value={experience} onChange={(event) => setExperience(event.target.value)} /></label>
-          <label className="employer-field employer-field-wide">Work timing<input required maxLength={120} value={workTiming} onChange={(event) => setWorkTiming(event.target.value)} placeholder="e.g. 9 AM to 6 PM" /></label>
+          <label className="employer-field employer-field-wide">Working hours<input required maxLength={120} value={workTiming} onChange={(event) => setWorkTiming(event.target.value)} placeholder="e.g. 9 AM to 6 PM" /></label>
           <div className="employer-field employer-field-wide"><label htmlFor="employer-skills">Required skills (optional)</label><div className="employer-skill-input"><input id="employer-skills" value={skillInput} onChange={(event) => setSkillInput(event.target.value)} placeholder="Add a skill" onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); const value = skillInput.trim(); if (value && !skills.includes(value)) setSkills((current) => [...current, value]); setSkillInput(""); } }} /><button type="button" onClick={() => { const value = skillInput.trim(); if (value && !skills.includes(value)) setSkills((current) => [...current, value]); setSkillInput(""); }}>Add</button></div><div className="employer-skill-list">{skills.map((skill) => <button key={skill} type="button" onClick={() => setSkills((current) => current.filter((value) => value !== skill))}>{skill} ×</button>)}</div></div>
-          <button className="employer-primary-button employer-field-wide" type="submit" disabled={busy === "job"}>{busy === "job" ? <><LoaderCircle className="spin" size={17} />Posting…</> : <><Plus size={17} />Post job</>}</button>
+          <button className="employer-primary-button employer-field-wide" type="submit" disabled={busy === "job"}>{busy === "job" ? <><LoaderCircle className="spin" size={17} />Searching…</> : "Search"}</button>
           </form>}
         </>}
       </section>
@@ -913,7 +965,7 @@ export default function EmployerDashboardScreen() {
             const summary = summaries[job.id];
             return <article className="employer-job-item" key={job.id}>
               <div className="employer-job-copy"><div className="employer-job-title-row"><h3>{job.title}</h3><span className={`employer-status-badge status-${job.status.toLowerCase()}`}>{statusLabel(job.status)}</span></div>
-                <p>{job.headcount_required} worker{job.headcount_required === 1 ? "" : "s"} needed · {money(job.max_daily_salary)} / day</p>
+                <p>{job.headcount_required} employee{job.headcount_required === 1 ? "" : "s"} needed · {enteredWage(job)}</p>
                 <p>{summary ? `${summary.accepted_count} selected · ${summary.current_match_count} suitable matches` : "Match count unavailable"}</p>
               </div>
               <div className="employer-job-actions">
@@ -943,7 +995,7 @@ export default function EmployerDashboardScreen() {
         <section className="employer-job-modal" role="dialog" aria-modal="true" aria-labelledby="employer-modal-title">
         <header><div><p className="employer-eyebrow">{jobViewMode === "matches" ? "Suitable workers" : "Job details"}</p><h2 id="employer-modal-title">{selectedJob.title}</h2></div><button type="button" onClick={closeJob} aria-label="Close job details"><X size={22} /></button></header>
           {modalLoading ? <div className="employer-dashboard-state"><LoaderCircle className="spin" size={22} />Loading job details…</div> : <>
-          {jobViewMode !== "matches" ? <div className="employer-detail-grid"><p><strong>Status</strong>{statusLabel(selectedJob.status)}</p><p><strong>Work site</strong>{selectedJob.job_site?.name || "Unknown"}</p><p><strong>Address</strong>{selectedJob.job_site?.address || "Not provided"}</p><p><strong>Workers</strong>{selectedJob.headcount_required}</p><p><strong>Daily wage</strong>{money(selectedJob.max_daily_salary)}</p><p><strong>Duration</strong>{selectedJob.work_duration_days ?? "Not specified"} days</p><p><strong>Experience</strong>{selectedJob.min_experience ?? "Not specified"} years</p><p><strong>Work timing</strong>{selectedJob.work_timing || "Not specified"}</p></div>
+          {jobViewMode !== "matches" ? <div className="employer-detail-grid"><p><strong>Status</strong>{statusLabel(selectedJob.status)}</p><p><strong>Work site</strong>{selectedJob.job_site?.name || "Unknown"}</p><p><strong>Address</strong>{selectedJob.job_site?.address || "Not provided"}</p><p><strong>Employees</strong>{selectedJob.headcount_required}</p><p><strong>Wages</strong>{enteredWage(selectedJob)}</p><p><strong>Duration</strong>{selectedJob.work_duration_days ?? "Not specified"} days</p><p><strong>Experience</strong>{selectedJob.min_experience ?? "Not specified"} years</p><p><strong>Working hours</strong>{selectedJob.work_timing || "Not specified"}</p></div>
             : jobMatchesLoading ? <div className="employer-dashboard-state"><LoaderCircle className="spin" size={22} />Refreshing matching workers…</div>
             : jobMatchesError ? <div className="employer-alert is-error" role="alert"><p>{jobMatchesError}</p><button type="button" className="employer-secondary-button" onClick={() => void loadJobMatches(selectedJob.id)}><RefreshCw size={16} />Try again</button></div>
             : jobMatches ? <><div className="employer-match-summary"><strong>{jobMatches.matching_status.replaceAll("_", " ")}</strong><span>{jobMatches.selected_count} selected · {jobMatches.remaining_count} slots remaining</span></div>

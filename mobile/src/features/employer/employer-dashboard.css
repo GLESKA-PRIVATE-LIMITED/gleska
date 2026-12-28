@@ -3182,3 +3182,36 @@
     padding: 1.5rem;
   }
 }
+
+/* Wages: amount + period selector, with a days input for a custom period. */
+.employer-wage-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.employer-wage-row input {
+  min-width: 0;
+  flex: 1;
+  margin-top: 0;
+}
+
+.employer-wage-row select {
+  flex: none;
+  width: 8.5rem;
+  margin-top: 0;
+}
+
+.employer-wage-days {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.employer-wage-days input {
+  width: 5.5rem;
+  margin-top: 0;
+}

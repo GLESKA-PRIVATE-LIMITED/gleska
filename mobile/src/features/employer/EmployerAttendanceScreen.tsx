@@ -444,9 +444,7 @@ export default function EmployerAttendanceScreen() {
       <main className="employer-dashboard employer-attendance-page">
         <header className="employer-attendance-heading">
           <div>
-            <p className="employer-eyebrow">Employer workspace</p>
             <h1>Attendance</h1>
-            <p>Track attendance for workers hired through GOLESKA.</p>
           </div>
           <button type="button" className="employer-secondary-button employer-attendance-mark-button" onClick={() => {
             setMarkError("");
@@ -477,10 +475,10 @@ export default function EmployerAttendanceScreen() {
             <input type="date" value={filters.date} onChange={(event) => updateFilter("date", event.target.value)} />
           </label>
           <label className="employer-attendance-field">
-            <span>Search worker</span>
+            <span>Search Employees</span>
             <span className="employer-attendance-search">
               <Search size={17} aria-hidden="true" />
-              <input value={filters.worker} onChange={(event) => updateFilter("worker", event.target.value)} placeholder="Worker name" />
+              <input value={filters.worker} onChange={(event) => updateFilter("worker", event.target.value)} placeholder="Search Employees" />
             </span>
           </label>
           <label className="employer-attendance-field">
@@ -587,7 +585,7 @@ export default function EmployerAttendanceScreen() {
             <label className="employer-attendance-field">
               <span>Accepted job match</span>
               <select required value={markForm.job_match_id} onChange={(event) => setMarkForm((current) => ({ ...current, job_match_id: event.target.value }))}>
-                <option value="">{optionsLoading ? "Loading accepted matches..." : "Select worker and job"}</option>
+                <option value="">{optionsLoading ? "Loading accepted matches..." : "Select employee and job"}</option>
                 {matchOptions.map((match) => (
                   <option key={match.job_match_id} value={match.job_match_id}>
                     {match.worker_name} · {match.job_title} · {match.site_name}

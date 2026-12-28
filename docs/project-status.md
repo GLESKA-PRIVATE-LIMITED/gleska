@@ -131,7 +131,9 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   as amount ÷ 1 / 6 / 26 / 312 working days or ÷ custom days (`schemas/job.py`); the Hiring AI draft
   carries the same fields. Migration 116: tested locally; NOT yet applied to production (awaiting
   backup confirmation).
-  Worker sidebar unchanged; mobile app not yet updated to match.
+  Worker sidebar unchanged. Mobile Employer app (2026-12-28): same employee wording, Find Employees
+  card with Employee type + Wages period selector + Search, Employee History / Attendance text; other
+  dashboard changes (sidebar, Recents, AI layout) are website-only so far.
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,
   versionCode 4 / 1.0.3. Not yet built as AAB or published.
