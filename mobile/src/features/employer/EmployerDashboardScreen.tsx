@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, BriefcaseBusiness, CheckCircle2, Eye, LoaderCircle, MapPin, Plus, RefreshCw, RotateCcw, Send, Sparkles, Users, X } from "lucide-react";
+import { AlertCircle, ArrowUp, BriefcaseBusiness, CheckCircle2, Eye, LoaderCircle, MapPin, Plus, RefreshCw, RotateCcw, Users, Mic, MicOff, Paperclip, Image as ImageIcon, Video, Plug, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ApiError, apiDelete, apiGet, apiPost } from "../../lib/api";
+import { ApiError, apiDelete, apiGet, apiPost, apiPatch } from "../../lib/api";
 import { useRefreshOnFocus } from "../../lib/useRefreshOnFocus";
 import type { EmployerType } from "../../types/auth";
 import { useAuth } from "../auth/AuthProvider";
 import EmployerMobileShell from "./EmployerMobileShell";
+import HiringRecents, { type HiringConversationSummary } from "./HiringRecents";
+import { Browser } from "@capacitor/browser";
+import { useSpeechInput } from "../../lib/useSpeechInput";
 
 declare global {
   interface Window {
@@ -124,6 +127,15 @@ function statusLabel(status: string) {
   return status.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+// "+" menu uploads: subsets of the types the assistant upload endpoint accepts (same as the website).
+const ASSISTANT_ALL_FILE_TYPES = ".pdf,.png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.xlsx,.xls,.csv,.pptx,.ppt,.doc,.docx,.txt";
+const ASSISTANT_UPLOAD_OPTIONS = [
+  { key: "photos", label: "Upload photos", accept: ".png,.jpg,.jpeg,.gif,.webp", icon: ImageIcon },
+  { key: "videos", label: "Upload videos", accept: ".mp4,.mov,.webm", icon: Video },
+  { key: "files", label: "Attach files", accept: ASSISTANT_ALL_FILE_TYPES, icon: Paperclip },
+];
+const WEBSITE_CONNECTORS_URL = "https://www.goleska.in/employer/connectors";
+
 // Wage periods — same rules as the website and backend (gleska-backend-f/app/schemas/job.py):
 // the API stores the wage as entered and derives the per-day figure used for matching.
 type WagePeriod = "DAY" | "WEEK" | "MONTH" | "YEAR" | "CUSTOM";
@@ -170,14 +182,14 @@ export default function EmployerDashboardScreen() {
   const [sites, setSites] = useState<JobSite[]>([]);
   const [summaries, setSummaries] = useState<Record<string, JobMatchSummary>>({});
   const [workerCount, setWorkerCount] = useState<number | null>(null);
+  const [activeEmployeeCount, setActiveEmployeeCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [jobsLoadError, setJobsLoadError] = useState("");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [showJobForm, setShowJobForm] = useState(() => location.hash === "#create-job");
-  const [jobCreationMode, setJobCreationMode] = useState<"manual" | "assistant">("manual");
+  const [jobCreationMode, setJobCreationMode] = useState<"manual" | "assistant">("assistant");
   const [showSiteForm, setShowSiteForm] = useState(false);
   const [jobTitle, setJobTitle] = useState("");
   const [headcount, setHeadcount] = useState("1");
@@ -204,6 +216,24 @@ export default function EmployerDashboardScreen() {
   const [recovery, setRecovery] = useState<PendingCommission | null>(null);
   const [paymentStatus, setPaymentStatus] = useState("");
   const [assistantConversation, setAssistantConversation] = useState<HiringAgentConversation | null>(null);
+  // Recents: saved Hiring AI conversations (server-side, per user + business), newest first.
+  const [recents, setRecents] = useState<HiringConversationSummary[]>([]);
+  const [recentsLoading, setRecentsLoading] = useState(true);
+  const [recentsError, setRecentsError] = useState("");
+  const [recentsReload, setRecentsReload] = useState(0);
+  // Attachments + voice for the AI assistant (same backend endpoints as the website).
+  const [assistantFiles, setAssistantFiles] = useState<File[]>([]);
+  const [plusMenuOpen, setPlusMenuOpen] = useState(false);
+  const voice = useSpeechInput({
+    onTranscript: (text) => setAssistantInput((current) => (current.trim() ? `${current.trim()} ${text}` : text)),
+    transcribe: async (audio) => {
+      const form = new FormData();
+      const extension = audio.type.includes("ogg") ? "ogg" : audio.type.includes("mp4") ? "m4a" : "webm";
+      form.append("audio", audio, `voice.${extension}`);
+      const data = await apiPost<{ text: string }>("/api/v1/general-work/transcribe", form, { timeoutMs: 120_000 });
+      return data.text;
+    },
+  });
   const [assistantSelectedJobId, setAssistantSelectedJobId] = useState("");
   const [assistantInput, setAssistantInput] = useState("");
   const [assistantLoading, setAssistantLoading] = useState(false);
@@ -255,7 +285,7 @@ export default function EmployerDashboardScreen() {
       apiGet<Job[]>("/api/v1/jobs"),
       apiGet<JobSite[]>("/api/v1/job-sites/me"),
       apiGet<JobMatchSummary[]>("/api/v1/jobs/match-summary"),
-      apiGet<{ count: number }>("/api/v1/employers/me/available-worker-count"),
+      apiGet<{ count: number; active_count?: number }>("/api/v1/employers/me/available-worker-count"),
     ]);
     const failures: string[] = [];
     if (results[0].status === "fulfilled") setProfile(results[0].value);
@@ -271,7 +301,10 @@ export default function EmployerDashboardScreen() {
     else failures.push(`Work sites: ${errorText(results[2].reason)}`);
     if (results[3].status === "fulfilled") setSummaries(Object.fromEntries(results[3].value.map((item) => [item.job_id, item])));
     else failures.push(`Worker matches: ${errorText(results[3].reason)}`);
-    if (results[4].status === "fulfilled") setWorkerCount(results[4].value.count);
+    if (results[4].status === "fulfilled") {
+      setWorkerCount(results[4].value.count);
+      setActiveEmployeeCount(results[4].value.active_count ?? null);
+    }
     else failures.push(`Available workers: ${errorText(results[4].reason)}`);
     setLoadError(failures.join(" "));
     setLoading(false);
@@ -322,6 +355,55 @@ export default function EmployerDashboardScreen() {
     return () => { active = false; };
   }, [authLoading, user]);
 
+  useEffect(() => {
+    if (authLoading || user?.role !== "EMPLOYER") return;
+    let active = true;
+    // Re-fetch after each saved exchange so titles and order stay current.
+    apiGet<{ conversations: HiringConversationSummary[] }>("/api/v1/jobs/assistant/agent/conversations")
+      .then((data) => { if (active) { setRecents(data.conversations || []); setRecentsError(""); } })
+      .catch(() => { if (active) setRecentsError("Couldn't load recent chats."); })
+      .finally(() => { if (active) setRecentsLoading(false); });
+    return () => { active = false; };
+  }, [authLoading, user, assistantConversation?.conversation_id, assistantConversation?.state_revision, recentsReload]);
+
+  const openRecent = async (conversationId: string) => {
+    if (assistantLoading || conversationId === assistantConversation?.conversation_id) {
+      setJobCreationMode("assistant");
+      return;
+    }
+    setJobCreationMode("assistant");
+    setAssistantLoading(true);
+    setAssistantError("");
+    try {
+      // Restores history, draft, worksite and job status; a created job is never re-submitted.
+      const conversation = await apiGet<HiringAgentConversation>(`/api/v1/jobs/assistant/agent/${encodeURIComponent(conversationId)}`);
+      setAssistantConversation(conversation);
+      setAssistantSelectedJobId(conversation.job_id || "");
+      if (user?.id) localStorage.setItem(`gleska_hiring_agent_conversation:${user.id}`, conversation.conversation_id);
+      window.setTimeout(() => document.getElementById("create-job")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+    } catch (openError) {
+      setAssistantError(`Couldn't open that conversation: ${errorText(openError)}`);
+    } finally {
+      setAssistantLoading(false);
+    }
+  };
+
+  const renameRecent = async (conversationId: string, title: string) => {
+    const updated = await apiPatch<HiringConversationSummary>(`/api/v1/jobs/assistant/agent/${encodeURIComponent(conversationId)}`, { title });
+    setRecents((current) => current.map((item) => item.conversation_id === conversationId ? { ...item, title: updated.title } : item));
+    // Rename bumps the revision; reload the open conversation so the next message isn't stale.
+    if (conversationId === assistantConversation?.conversation_id) {
+      const latest = await apiGet<HiringAgentConversation>(`/api/v1/jobs/assistant/agent/${encodeURIComponent(conversationId)}`);
+      setAssistantConversation(latest);
+    }
+  };
+
+  const deleteRecent = async (conversationId: string) => {
+    await apiDelete(`/api/v1/jobs/assistant/agent/${encodeURIComponent(conversationId)}`);
+    setRecents((current) => current.filter((item) => item.conversation_id !== conversationId));
+    if (conversationId === assistantConversation?.conversation_id) resetAssistantConversation();
+  };
+
   const resetAssistantConversation = () => {
     if (assistantLoading) return;
     if (user?.id) localStorage.removeItem(`gleska_hiring_agent_conversation:${user.id}`);
@@ -349,13 +431,31 @@ export default function EmployerDashboardScreen() {
   };
 
   const sendAssistantMessage = async (messageText = assistantInput) => {
-    const message = messageText.trim();
-    if (!message || assistantLoading) return;
-    const consumesInput = message === assistantInput.trim();
+    const typed = messageText.trim();
+    const files = assistantFiles;
+    if ((!typed && !files.length) || assistantLoading) return;
+    const consumesInput = typed === assistantInput.trim();
     setAssistantLoading(true);
     setAssistantError("");
     if (consumesInput) setAssistantInput("");
     const selectedJobId = assistantSelectedJobId;
+    const uploaded: { file_key: string; filename: string }[] = [];
+    try {
+      for (const file of files) {
+        const form = new FormData();
+        form.append("file", file);
+        uploaded.push(await apiPost<{ file_key: string; filename: string }>("/api/v1/jobs/assistant/agent/upload", form, { timeoutMs: 120_000 }));
+      }
+    } catch (uploadError) {
+      if (consumesInput) setAssistantInput(typed);
+      setAssistantError(`Couldn't upload the attachment(s): ${errorText(uploadError)}`);
+      setAssistantLoading(false);
+      return;
+    }
+    const fileContext = uploaded.length
+      ? `\n\n[Attached files for analysis: ${uploaded.map((f) => `${f.filename} (file_key: ${f.file_key})`).join(", ")}]`
+      : "";
+    const message = (typed || "Please analyze the attached file(s).") + fileContext;
     try {
       const conversation = await apiPost<HiringAgentConversation>("/api/v1/jobs/assistant/agent/message", {
         message,
@@ -367,8 +467,9 @@ export default function EmployerDashboardScreen() {
       setAssistantConversation(conversation);
       setAssistantSelectedJobId(conversation.job_id || selectedJobId);
       if (user?.id) localStorage.setItem(`gleska_hiring_agent_conversation:${user.id}`, conversation.conversation_id);
+      setAssistantFiles([]);
     } catch (requestError) {
-      if (consumesInput) setAssistantInput(message);
+      if (consumesInput) setAssistantInput(typed);
       setAssistantError(assistantErrorText(requestError));
     } finally {
       setAssistantLoading(false);
@@ -540,7 +641,6 @@ export default function EmployerDashboardScreen() {
       setWorkTiming("");
       setSkills([]);
       setSkillInput("");
-      setShowJobForm(false);
       setNotice("Search started. Matching employees will appear under your jobs.");
       try { await reloadSummaries(); } catch (refreshError) { setError(`Job was created, but dashboard refresh failed: ${errorText(refreshError)}`); }
     } catch (requestError) {
@@ -788,7 +888,6 @@ export default function EmployerDashboardScreen() {
   if (authLoading || loading) return <EmployerMobileShell><main className="employer-dashboard"><div className="employer-dashboard-state"><LoaderCircle className="spin" size={24} /><span>Loading employer dashboard…</span></div></main></EmployerMobileShell>;
   if (!user || user.role !== "EMPLOYER" || nextStep !== "DASHBOARD") return null;
 
-  const activeJobCount = jobs.filter((job) => !["CANCELLED", "COMPLETED"].includes(job.status)).length;
   const assistantEligibleJobs = jobs.filter((job) => job.status === "SEARCHING");
   const assistantSelectedJob = jobs.find((job) => job.id === assistantSelectedJobId);
   const assistantSelectedJobIsEligible = assistantEligibleJobs.some((job) => job.id === assistantSelectedJobId);
@@ -802,17 +901,28 @@ export default function EmployerDashboardScreen() {
   };
   const employerName = profile?.contact_person_name || user.name || "Employer";
   const scrollToCreateJob = () => {
-    setShowJobForm(true);
     setJobCreationMode("manual");
     window.setTimeout(() => document.getElementById("create-job")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
 
-  return <EmployerMobileShell name={employerName} employerType={profile?.employer_type} profilePhotoUrl={user.profile_photo_url} onPostJob={scrollToCreateJob}>
+  return <EmployerMobileShell
+    name={employerName}
+    employerType={profile?.employer_type}
+    profilePhotoUrl={user.profile_photo_url}
+    onPostJob={scrollToCreateJob}
+    headerAction={<button className="employer-icon-button" type="button" onClick={() => void refresh()} disabled={loading} aria-label="Refresh dashboard" title="Refresh"><RefreshCw size={17} className={loading ? "spin" : ""} /></button>}
+    sidebarSection={({ closeMobile }) => <HiringRecents
+      conversations={recents}
+      loading={recentsLoading}
+      error={recentsError}
+      activeConversationId={assistantConversation?.conversation_id || null}
+      onSelect={(conversationId) => { closeMobile(); void openRecent(conversationId); }}
+      onRename={renameRecent}
+      onDelete={deleteRecent}
+      onRetry={() => { setRecentsLoading(true); setRecentsReload((value) => value + 1); }}
+    />}
+  >
     <main className="employer-dashboard">
-      <header className="employer-dashboard-heading">
-        <div><p className="employer-eyebrow">Employer workspace</p><h1>Welcome back, {employerName}</h1><p>{statusLabel(profile?.employer_type || "employer")} account</p></div>
-        <button className="employer-refresh-button" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={17} className={loading ? "spin" : ""} /><span>Refresh</span></button>
-      </header>
 
       {loadError && <div className="employer-alert is-error" role="alert"><AlertCircle size={18} /><span>{loadError}</span><button type="button" onClick={() => void refresh()}>Retry</button></div>}
       {error && <div className="employer-alert is-error" role="alert"><AlertCircle size={18} /><span>{error}</span><button type="button" onClick={() => setError("")} aria-label="Dismiss error"><X size={18} /></button></div>}
@@ -824,37 +934,47 @@ export default function EmployerDashboardScreen() {
       </section>}
 
       <section className="employer-summary-grid" aria-label="Employer summary">
-        <article className="employer-summary-card"><span className="employer-summary-icon"><CheckCircle2 size={20} /></span><h2>{profile?.employer_type === "INDIVIDUAL" ? "Worker entitlement" : "Subscription"}</h2>
-          {profile?.employer_type === "INDIVIDUAL" ? <><strong>{profile.commission_required_for_next_worker ? "Commission due for next worker" : "Free-worker entitlement available"}</strong><p>{profile.free_workers_used} of {profile.free_worker_limit} free workers used · {profile.free_workers_remaining} remaining</p>{profile.commission_required_for_next_worker && <small>₹{profile.commission_amount} per additional unique worker</small>}</>
-            : <><strong>{profile?.trial_active ? "Free trial active" : profile?.subscription_active ? "Active" : profile?.payment_required ? "Payment required" : "Not active"}</strong><p>Business subscription status from your employer profile.</p></>}</article>
-        <article className="employer-summary-card"><span className="employer-summary-icon"><BriefcaseBusiness size={20} /></span><h2>Active jobs</h2><strong>{activeJobCount}</strong><p>{jobs.length === 0 ? "Post a job to get started." : "Current jobs not cancelled or completed."}</p></article>
-        <article className="employer-summary-card"><span className="employer-summary-icon"><Users size={20} /></span><h2>Available matches</h2><strong>{workerCount ?? "—"}</strong><p>Eligible workers across your current jobs.</p></article>
+        <article className="employer-summary-card"><h2>{profile?.employer_type === "INDIVIDUAL" ? "Entitlement" : "Subscription"}</h2>
+          {(() => {
+            // Status colour follows the real state; the icon + label carry it too.
+            if (profile?.employer_type === "INDIVIDUAL") {
+              const due = profile.commission_required_for_next_worker;
+              return <strong className={due ? "is-warning" : "is-good"}>{due ? <AlertCircle size={15} aria-hidden="true" /> : <CheckCircle2 size={15} aria-hidden="true" />}{due ? "Commission due" : "Free employees left"}</strong>;
+            }
+            const active = Boolean(profile?.trial_active || profile?.subscription_active);
+            const label = profile?.trial_active ? "Free trial" : profile?.subscription_active ? "Active" : profile?.payment_required ? "Payment Required" : "Not Active";
+            const tone = active ? "is-good" : profile?.payment_required ? "is-bad" : "is-neutral";
+            return <strong className={tone}>{active ? <CheckCircle2 size={15} aria-hidden="true" /> : <AlertCircle size={15} aria-hidden="true" />}{label}</strong>;
+          })()}
+        </article>
+        <article className="employer-summary-card"><h2>Active Employees</h2><strong>{activeEmployeeCount ?? "—"}</strong></article>
+        <article className="employer-summary-card"><h2>Available Matches</h2><strong>{workerCount ?? "—"}</strong></article>
       </section>
 
       <section className="employer-section-card" id="create-job">
-        <div className="employer-section-heading"><div><p className="employer-eyebrow">Hiring</p><h2>Find Employees</h2></div><button className="employer-primary-button" type="button" onClick={() => { setShowJobForm((value) => !value); setShowSiteForm(false); }}><Plus size={17} />{showJobForm ? "Close form" : "New job"}</button></div>
-        {showJobForm && <>
-          <div className="employer-mode-tabs" role="tablist" aria-label="Job creation method">
-            <button type="button" role="tab" aria-selected={jobCreationMode === "manual"} className={jobCreationMode === "manual" ? "is-active" : ""} onClick={() => setJobCreationMode("manual")}>Manual form</button>
-            <button type="button" role="tab" aria-selected={jobCreationMode === "assistant"} className={jobCreationMode === "assistant" ? "is-active" : ""} onClick={() => setJobCreationMode("assistant")}><Sparkles size={15} />AI assistant</button>
+        <h2 className="employer-find-heading">Find Employees</h2>
+        <>
+          <div className="employer-mode-tabs" role="tablist" aria-label="Find employees with">
+            <button type="button" role="tab" aria-selected={jobCreationMode === "assistant"} className={jobCreationMode === "assistant" ? "is-active" : ""} onClick={() => setJobCreationMode("assistant")}>AI Assistant</button>
+            <button type="button" role="tab" aria-selected={jobCreationMode === "manual"} className={jobCreationMode === "manual" ? "is-active" : ""} onClick={() => setJobCreationMode("manual")}>Manual Form</button>
           </div>
           {jobCreationMode === "assistant" ? <div className="employer-assistant">
-            <div className="employer-assistant-heading"><div><Sparkles size={18} /><strong>AI hiring assistant</strong></div><button className="employer-subtle-button" type="button" disabled={assistantLoading} onClick={resetAssistantConversation}><RotateCcw size={15} />New chat</button></div>
-            <label className="employer-field">Searching job for candidate discovery
-              <select
+            <div className="employer-assistant-heading">
+              {(assistantEligibleJobs.length > 0 || assistantSelectedJobId) ? <select
+                className="employer-assistant-job-picker"
+                aria-label="Discuss candidates for a searching job"
                 value={assistantSelectedJobId}
                 disabled={assistantLoading || Boolean(jobsLoadError)}
                 onChange={(event) => selectAssistantJob(event.target.value)}
               >
-                <option value="">New requirement</option>
+                <option value="">Candidates for a job…</option>
                 {assistantEligibleJobs.map((job) => <option key={job.id} value={job.id}>{job.title}</option>)}
                 {assistantSelectedJobId && !assistantSelectedJobIsEligible && (
-                  <option value={assistantSelectedJobId} disabled>
-                    {assistantSelectedJob?.title || "Selected job"} — no longer searching
-                  </option>
+                  <option value={assistantSelectedJobId} disabled>{assistantSelectedJob?.title || "Selected job"} — no longer searching</option>
                 )}
-              </select>
-            </label>
+              </select> : <span />}
+              <button className="employer-primary-button employer-new-chat" type="button" disabled={assistantLoading} onClick={resetAssistantConversation}><RotateCcw size={15} />New Chat</button>
+            </div>
             {jobsLoadError
               ? <p className="employer-inline-note" role="alert">Unable to load your jobs. Retry before discovering candidates. <button type="button" onClick={() => void refresh()}>Retry</button></p>
               : assistantSelectedJobId
@@ -871,10 +991,7 @@ export default function EmployerDashboardScreen() {
                       Find matching candidates
                     </button>
                   </div>
-                : <p className="employer-inline-note">{assistantEligibleJobs.length
-                  ? "Select one of your searching jobs to request its current eligible matches from the Hiring Agent."
-                  : "You have no searching jobs available for candidate discovery. Create a job first; it will appear here while it is searching for workers."}</p>}
-            <label className="employer-field">Work site for the draft<select value={siteId} onChange={(event) => setSiteId(event.target.value)}><option value="">Select a work site</option>{sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}</select></label>
+                : null}
             {!sites.length && <p className="employer-inline-note">Add a work site before confirming a job.</p>}
             {assistantError && <div className="employer-alert is-error" role="alert"><AlertCircle size={17} /><span>{assistantError}</span>{assistantConversation?.conversation_id && <button type="button" onClick={() => void reloadAssistantConversation()} disabled={assistantLoading}>Reload saved conversation</button>}<button type="button" onClick={() => setAssistantError("")} aria-label="Dismiss assistant error"><X size={17} /></button></div>}
             <div className="employer-assistant-messages" aria-live="polite">
@@ -882,23 +999,50 @@ export default function EmployerDashboardScreen() {
                 <div key={`${index}-${message.role}`} className={`employer-chat-message ${message.role}`}><span>{message.content}</span></div>)}
               {assistantLoading && <p className="employer-inline-note"><LoaderCircle size={15} className="spin" />Assistant is working…</p>}
             </div>
+            {assistantFiles.length > 0 && <div className="employer-attachment-chips">
+              {assistantFiles.map((file, index) => <span key={`${file.name}-${index}`}><Paperclip size={12} aria-hidden="true" />{file.name}<button type="button" aria-label={`Remove ${file.name}`} onClick={() => setAssistantFiles((current) => current.filter((_, i) => i !== index))}><X size={12} /></button></span>)}
+            </div>}
+            {voice.error && <p className="employer-inline-note" role="alert">{voice.error} <button type="button" onClick={voice.clearError}>Dismiss</button></p>}
             <form className="employer-assistant-compose" onSubmit={(event) => { event.preventDefault(); void sendAssistantMessage(); }}>
+              <span className="employer-compose-site" title={sites.find((site) => site.id === siteId)?.name || "Select worksite"}>
+                <MapPin size={15} aria-hidden="true" />
+                <select aria-label="Select Work Site" value={siteId} onChange={(event) => setSiteId(event.target.value)}><option value="">Select worksite</option>{sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}</select>
+              </span>
+              <span className="employer-plus">
+                <button type="button" className="employer-plus-button" aria-label="Add attachments or connectors" aria-haspopup="menu" aria-expanded={plusMenuOpen} disabled={assistantLoading} onClick={() => setPlusMenuOpen((value) => !value)}><Plus size={18} /></button>
+                {plusMenuOpen && <>
+                  <button type="button" className="employer-plus-backdrop" aria-label="Close menu" onClick={() => setPlusMenuOpen(false)} />
+                  <span className="employer-plus-menu" role="menu" aria-label="Add to message">
+                    {ASSISTANT_UPLOAD_OPTIONS.map((option) => <label key={option.key} role="menuitem" tabIndex={0}>
+                      <input type="file" multiple accept={option.accept} className="employer-visually-hidden" tabIndex={-1} onChange={(event) => {
+                        const picked = Array.from(event.target.files ?? []);
+                        event.target.value = "";
+                        setPlusMenuOpen(false);
+                        if (picked.length) setAssistantFiles((current) => [...current, ...picked]);
+                      }} />
+                      <option.icon size={16} aria-hidden="true" />{option.label}
+                    </label>)}
+                    <button type="button" role="menuitem" onClick={() => { setPlusMenuOpen(false); void Browser.open({ url: WEBSITE_CONNECTORS_URL }); }}><Plug size={16} aria-hidden="true" />Connectors</button>
+                  </span>
+                </>}
+              </span>
               <input maxLength={4000} value={assistantInput} onChange={(event) => setAssistantInput(event.target.value)} placeholder="Describe the employees you need…" disabled={assistantLoading} />
-              <button className="employer-primary-button" type="submit" disabled={assistantLoading || !assistantInput.trim()} aria-label="Send message"><Send size={17} /></button>
+              {voice.isSupported && <button type="button" className={`employer-mic-button${voice.isListening ? " is-listening" : ""}`} disabled={assistantLoading || voice.status === "transcribing"} aria-label={voice.isListening ? "Stop voice input" : "Start voice input"} onClick={() => (voice.isListening ? voice.stop() : voice.start())}>{voice.status === "transcribing" ? <LoaderCircle size={17} className="spin" /> : voice.isListening ? <MicOff size={17} /> : <Mic size={17} />}</button>}
+              <button className="employer-primary-button employer-send-button" type="submit" disabled={assistantLoading || (!assistantInput.trim() && assistantFiles.length === 0)} aria-label="Send message"><ArrowUp size={17} /></button>
             </form>
-            {assistantConversation && <div className="employer-assistant-draft">
-              <div><p className="employer-eyebrow">Draft preview</p><h3>{assistantConversation.job_draft.title || "Job details are being gathered"}</h3></div>
+            {assistantConversation && (assistantConversation.job_confirmation_token || assistantConversation.created_job_id) && !assistantSelectedJobId && <div className="employer-assistant-draft">
+              <div><h3>{assistantConversation.created_job_id ? "Job created" : "Review job details"}</h3><p>{assistantConversation.job_draft.title || ""}</p></div>
               <dl>
                 <div><dt>Employees</dt><dd>{assistantConversation.job_draft.headcount_required ?? "Not specified"}</dd></div>
                 <div><dt>Wages</dt><dd>{enteredWage(assistantConversation.job_draft)}</dd></div>
                 <div><dt>Duration</dt><dd>{assistantConversation.job_draft.work_duration_days == null ? "Not specified" : `${assistantConversation.job_draft.work_duration_days} days`}</dd></div>
                 <div><dt>Experience</dt><dd>{assistantConversation.job_draft.min_experience == null ? "Not specified" : `${assistantConversation.job_draft.min_experience} years`}</dd></div>
-                <div><dt>Work timing</dt><dd>{assistantConversation.job_draft.work_timing || "Not specified"}</dd></div>
+                <div><dt>Working hours</dt><dd>{assistantConversation.job_draft.work_timing || "Not specified"}</dd></div>
                 <div><dt>Work site</dt><dd>{sites.find((site) => site.id === (assistantConversation.job_site_id || siteId))?.name || assistantConversation.job_site_name || "Select a work site"}</dd></div>
               </dl>
               {!!assistantConversation.job_draft.required_skills.length && <p><strong>Skills:</strong> {assistantConversation.job_draft.required_skills.join(", ")}</p>}
               {assistantConversation.created_job_id ? <p className="employer-inline-note"><CheckCircle2 size={16} />Job created.</p>
-                : assistantConversation.job_confirmation_token && !assistantSelectedJobId && <button className="employer-primary-button" type="button" disabled={assistantLoading || !siteId} onClick={() => void confirmAssistantJob()}>{assistantLoading ? "Creating…" : <><CheckCircle2 size={17} />Confirm &amp; create job</>}</button>}
+                : assistantConversation.job_confirmation_token && !assistantSelectedJobId && <button className="employer-primary-button" type="button" disabled={assistantLoading || !siteId} onClick={() => void confirmAssistantJob()}>{assistantLoading ? "Creating…" : <><CheckCircle2 size={17} />Confirm &amp; Create Job</>}</button>}
             </div>}
             {assistantSelectedJobId && assistantConversation?.candidate_result_status === "NOT_RETRIEVED" && <p className="employer-inline-note">Candidate matches have not been requested for this conversation yet.</p>}
             {assistantConversation?.candidate_result_status === "NO_MATCHES" && <div className="employer-alert" role="status"><span>{assistantConversation.candidate_result_note || "No eligible matching workers were found for this job."}</span></div>}
@@ -955,12 +1099,12 @@ export default function EmployerDashboardScreen() {
           <div className="employer-field employer-field-wide"><label htmlFor="employer-skills">Required skills (optional)</label><div className="employer-skill-input"><input id="employer-skills" value={skillInput} onChange={(event) => setSkillInput(event.target.value)} placeholder="Add a skill" onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); const value = skillInput.trim(); if (value && !skills.includes(value)) setSkills((current) => [...current, value]); setSkillInput(""); } }} /><button type="button" onClick={() => { const value = skillInput.trim(); if (value && !skills.includes(value)) setSkills((current) => [...current, value]); setSkillInput(""); }}>Add</button></div><div className="employer-skill-list">{skills.map((skill) => <button key={skill} type="button" onClick={() => setSkills((current) => current.filter((value) => value !== skill))}>{skill} ×</button>)}</div></div>
           <button className="employer-primary-button employer-field-wide" type="submit" disabled={busy === "job"}>{busy === "job" ? <><LoaderCircle className="spin" size={17} />Searching…</> : "Search"}</button>
           </form>}
-        </>}
+        </>
       </section>
 
       <section className="employer-section-card" id="employer-jobs">
         <div className="employer-section-heading"><div><p className="employer-eyebrow">Your hiring activity</p><h2>Created jobs <span className="employer-count">{jobs.length}</span></h2></div></div>
-        {jobs.length === 0 ? <div className="employer-empty-state"><BriefcaseBusiness size={25} /><strong>No jobs yet</strong><p>Create a job to find eligible workers.</p><button className="employer-primary-button" type="button" onClick={() => setShowJobForm(true)}><Plus size={17} />Create your first job</button></div>
+        {jobs.length === 0 ? <div className="employer-empty-state"><BriefcaseBusiness size={25} /><strong>No jobs yet</strong><p>Create a job to find eligible workers.</p><button className="employer-primary-button" type="button" onClick={scrollToCreateJob}><Plus size={17} />Create your first job</button></div>
           : <div className="employer-job-list">{jobs.map((job) => {
             const summary = summaries[job.id];
             return <article className="employer-job-item" key={job.id}>

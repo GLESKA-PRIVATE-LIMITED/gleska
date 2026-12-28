@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertCircle,
+  ChevronRight,
+  CreditCard,
+  HelpCircle,
   BriefcaseBusiness,
   Building2,
   CalendarDays,
@@ -506,6 +509,22 @@ export default function EmployerProfileScreen() {
                 </Link>
               )}
             </section>
+
+            {/* Account management (moved here from the menu, as on the website) */}
+            <nav className="employer-section-card employer-account-links" aria-label="Account management">
+              <h2>Account</h2>
+              {[
+                { to: "/employer/subscription", label: "Subscription", icon: CreditCard },
+                { to: "/employer/security", label: "Security & Settings", icon: ShieldCheck },
+                { to: "/employer/help", label: "Help", icon: HelpCircle },
+              ].map(({ to, label, icon: Icon }) => (
+                <Link key={to} to={to} className="employer-account-link">
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{label}</span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </Link>
+              ))}
+            </nav>
 
             <form className="employer-profile-form" onSubmit={(event) => void saveProfile(event)}>
               <section className="employer-section-card employer-profile-section">

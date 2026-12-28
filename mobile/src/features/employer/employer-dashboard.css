@@ -3215,3 +3215,522 @@
   width: 5.5rem;
   margin-top: 0;
 }
+
+/* ---- Dashboard refresh to match the website (2026-12-28) ---- */
+
+/* Two-line wordmark (GOLESKA / GLESKA PRIVATE LIMITED), same proportions as the website navbar. */
+.employer-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1;
+  color: #111318;
+  text-decoration: none;
+  user-select: none;
+}
+
+.employer-wordmark-title {
+  margin-right: -0.06em;
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.employer-wordmark-subtitle {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  color: #64748b;
+  font-size: 0.45rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Drawer: Recents takes the remaining height and scrolls; the account block stays at the bottom. */
+.employer-menu-section {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 0.75rem;
+}
+
+.employer-recents {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.75rem;
+}
+
+.employer-recents h2 {
+  margin: 0 0 0.5rem;
+  padding: 0 0.5rem;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.employer-recents-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.employer-recents-list ul {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.employer-recents-group {
+  margin: 0.25rem 0;
+  padding: 0 0.5rem;
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.employer-recents-note {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.employer-recents-note button {
+  border: 0;
+  background: none;
+  color: #0f172a;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.employer-recents-item {
+  position: relative;
+}
+
+.employer-recents-title {
+  display: flex;
+  width: 100%;
+  min-height: 2.4rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  padding: 0.4rem 2.2rem 0.4rem 0.5rem;
+  color: #475569;
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+}
+
+.employer-recents-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employer-recents-title.is-active {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.employer-recents-more {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #94a3b8;
+  transform: translateY(-50%);
+}
+
+.employer-recents-menu,
+.employer-account-menu {
+  z-index: 5;
+  display: grid;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.3rem;
+  box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
+}
+
+.employer-recents-menu {
+  position: absolute;
+  top: 2.4rem;
+  right: 0.25rem;
+  width: 9.5rem;
+}
+
+.employer-recents-menu button,
+.employer-account-menu button {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0 0.75rem;
+  color: #111318;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.employer-recents-menu button.is-danger {
+  color: #be123c;
+}
+
+.employer-recents-rename {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.employer-recents-rename input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.employer-recents-rename button {
+  border: 0;
+  background: none;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Company block is a button that opens Profile / Logout above it. */
+.employer-menu-bottom {
+  position: relative;
+}
+
+.employer-account-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 0.5rem);
+  left: 0;
+}
+
+button.employer-profile-identity {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+/* Dashboard: compact refresh action replaces the welcome banner. */
+.employer-dashboard-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -0.25rem;
+}
+
+.employer-icon-button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #111318;
+}
+
+/* Summary: three compact cards side by side, no icons. */
+.employer-summary-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.employer-summary-card {
+  min-height: 0;
+  padding: 0.75rem;
+}
+
+.employer-summary-card h2 {
+  position: static;
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.employer-summary-card > strong {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.employer-summary-card > strong.is-good,
+.employer-summary-card > strong.is-bad,
+.employer-summary-card > strong.is-warning,
+.employer-summary-card > strong.is-neutral {
+  font-size: 0.82rem;
+}
+
+.employer-summary-card > strong svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.employer-summary-card > strong.is-good { color: #047857; }
+.employer-summary-card > strong.is-bad { color: #b91c1c; }
+.employer-summary-card > strong.is-warning { color: #b45309; }
+.employer-summary-card > strong.is-neutral { color: #475569; }
+
+/* Find Employees: heading + centred black-and-white segmented control. */
+.employer-find-heading {
+  margin: 0 0 0.75rem;
+  color: #111318;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.employer-mode-tabs {
+  width: fit-content;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+.employer-mode-tabs button {
+  flex: none;
+  min-height: 2.4rem;
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  color: #475569;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.employer-mode-tabs button.is-active {
+  background: #080808;
+  color: #fff;
+}
+
+/* AI assistant: header keeps only the optional job picker and New Chat. */
+.employer-assistant-job-picker {
+  min-width: 0;
+  max-width: 12rem;
+  min-height: 2.2rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  background: #fff;
+  padding: 0 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.employer-new-chat {
+  min-height: 2.2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Composer: worksite (black) · message · send. */
+.employer-assistant-compose {
+  align-items: center;
+}
+
+.employer-compose-site {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: 0.75rem;
+  background: #080808;
+  color: #fff;
+}
+
+.employer-compose-site svg {
+  position: absolute;
+  left: 0.7rem;
+  pointer-events: none;
+}
+
+.employer-compose-site select {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  appearance: none;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  padding-left: 2.2rem;
+  color: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.employer-compose-site select option {
+  color: #111318;
+}
+
+.employer-assistant-compose input {
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.employer-send-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  padding: 0;
+}
+
+@media (min-width: 40rem) {
+  .employer-compose-site select {
+    width: 10rem;
+    padding-right: 0.75rem;
+    color: #fff;
+  }
+}
+
+/* AI assistant: attachments, "+" menu and voice (same backend features as the website). */
+.employer-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.employer-attachment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.employer-attachment-chips span {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.75rem;
+}
+
+.employer-attachment-chips button {
+  display: grid;
+  border: 0;
+  background: none;
+  color: #64748b;
+  place-items: center;
+}
+
+.employer-plus {
+  position: relative;
+  flex: none;
+}
+
+.employer-plus-button,
+.employer-mic-button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #111318;
+}
+
+.employer-mic-button {
+  flex: none;
+}
+
+.employer-mic-button.is-listening {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.employer-plus-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  background: transparent;
+}
+
+.employer-plus-menu {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 21;
+  display: grid;
+  width: 12rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.3rem;
+  box-shadow: 0 10px 24px rgb(15 23 42 / 14%);
+}
+
+.employer-plus-menu label,
+.employer-plus-menu button {
+  display: flex;
+  min-height: 2.6rem;
+  align-items: center;
+  gap: 0.6rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0 0.75rem;
+  color: #111318;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Composer on phones: message box gets its own full-width row; controls sit underneath. */
+@media (max-width: 39.99rem) {
+  .employer-assistant-compose {
+    flex-wrap: wrap;
+  }
+
+  .employer-assistant-compose > input {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  .employer-assistant-compose > .employer-mic-button {
+    margin-left: auto;
+  }
+}

@@ -132,8 +132,15 @@ Last verified: 2026-11-02, commit 401e135+. Update at the end of every task.
   carries the same fields. Migration 116: tested locally; NOT yet applied to production (awaiting
   backup confirmation).
   Worker sidebar unchanged. Mobile Employer app (2026-12-28): same employee wording, Find Employees
-  card with Employee type + Wages period selector + Search, Employee History / Attendance text; other
-  dashboard changes (sidebar, Recents, AI layout) are website-only so far.
+  card with Employee type + Wages period selector + Search, Employee History / Attendance text. Then
+  dashboard parity: drawer (two-line wordmark, Subscription/Security/Help moved to an Account card on
+  the company profile, company block opens Profile/Logout, Recents with rename/delete via the same
+  backend endpoints), no welcome banner (refresh in the top bar), Subscription/Active Employees/
+  Available Matches cards, always-visible Find Employees with a black AI Assistant / Manual Form switch,
+  AI composer with worksite, "+" menu (photos, videos, files → `/jobs/assistant/agent/upload`;
+  Connectors opens the website), mic (records in the WebView → `/general-work/transcribe`; the
+  employer flavour's manifest adds RECORD_AUDIO). Mic/upload verified in Chromium only — needs a
+  check on a real Android device (Gradle can't run in the cloud container).
 - Mobile app (2026-12-27): rebranded to GOLESKA (app names "GOLESKA Worker/Employer"), blue accents
   replaced with black/charcoal, contact details shared in `mobile/src/config/contact.ts`,
   versionCode 4 / 1.0.3. Not yet built as AAB or published.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Employer app only (merged into src/main/AndroidManifest.xml at build time).
+     Voice input in the Hiring AI assistant records a short clip in the WebView and sends it to the
+     backend for transcription; Capacitor asks for this permission the first time the mic is used. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+</manifest>

@@ -2,13 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import {
   Briefcase,
   Clock,
-  CreditCard,
-  HelpCircle,
-  Home,
   LayoutDashboard,
-  LogOut,
   PanelLeft,
-  ShieldCheck,
   ShoppingCart,
   User,
   Users,
@@ -34,10 +29,20 @@ const employerNavigation: EmployerNavItem[] = [
   { href: "/financial", label: "Financial Agent (web only)", icon: Wallet, isPage: true },
   { href: "/employer/workers", label: "Employee History", icon: Users, isPage: true },
   { href: "/employer/attendance", label: "Attendance", icon: Clock, isPage: true },
-  { href: "/employer/subscription", label: "Subscription", icon: CreditCard, isPage: true },
-  { href: "/employer/security", label: "Security & Settings", icon: ShieldCheck, isPage: true },
-  { href: "/employer/help", label: "Help", icon: HelpCircle, isPage: true },
+  // Subscription, Security & Settings and Help are reached from the company profile (as on the website).
 ];
+
+const BRAND_SUBTITLE = "GLESKA PRIVATE LIMITED";
+
+/** Two-line wordmark matching the website navbar: GOLESKA over a letter-spaced GLESKA PRIVATE LIMITED. */
+function BrandWordmark({ onClick }: { onClick?: () => void }) {
+  return <Link to="/employer/dashboard" onClick={onClick} className="employer-wordmark" aria-label="GOLESKA – Gleska Private Limited, dashboard">
+    <span className="employer-wordmark-title">GOLESKA</span>
+    <span className="employer-wordmark-subtitle" aria-hidden="true">
+      {Array.from(BRAND_SUBTITLE).map((char, index) => <span key={index}>{char === " " ? "\u00A0" : char}</span>)}
+    </span>
+  </Link>;
+}
 
 const employerTypeLabels: Record<EmployerType, string> = {
   INDIVIDUAL: "Individual Employer",
@@ -56,6 +61,10 @@ type Props = {
   employerType?: EmployerType | null;
   profilePhotoUrl?: string | null;
   onPostJob?: () => void;
+  /** Page-specific drawer section below the navigation (the dashboard's Recents). */
+  sidebarSection?: (context: { closeMobile: () => void }) => ReactNode;
+  /** Optional control shown at the right of the top bar (e.g. the dashboard's refresh button). */
+  headerAction?: ReactNode;
 };
 
 export default function EmployerMobileShell({
@@ -64,11 +73,14 @@ export default function EmployerMobileShell({
   employerType,
   profilePhotoUrl,
   onPostJob,
+  sidebarSection,
+  headerAction,
 }: Props) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const displayName = name || user?.name || "Employer";
@@ -91,6 +103,10 @@ export default function EmployerMobileShell({
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape") {
+      if (accountMenuOpen) {
+        setAccountMenuOpen(false);
+        return;
+      }
       setOpen(false);
       return;
     }
@@ -107,7 +123,10 @@ export default function EmployerMobileShell({
     }
   };
 
-  const closeMobile = () => setOpen(false);
+  const closeMobile = () => {
+    setOpen(false);
+    setAccountMenuOpen(false);
+  };
   const logoutFromShell = async () => {
     closeMobile();
     await logout();
@@ -119,16 +138,6 @@ export default function EmployerMobileShell({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  const renderAccountActions = () => <>
-    <Link to="/" onClick={closeMobile} className="employer-account-action">
-      <Home size={17} aria-hidden="true" />
-      <span>Back to Home</span>
-    </Link>
-    <button type="button" onClick={() => void logoutFromShell()} className="employer-account-action is-logout">
-      <LogOut size={17} aria-hidden="true" />
-      <span>Log out</span>
-    </button>
-  </>;
 
   return <div className="employer-app-shell">
     <header className="employer-app-header">
@@ -142,8 +151,8 @@ export default function EmployerMobileShell({
       >
         <PanelLeft size={20} />
       </button>
-      <Link to="/employer/dashboard" className="employer-brand">GOLESKA</Link>
-      <span className="employer-header-spacer" />
+      <BrandWordmark />
+      {headerAction ?? <span className="employer-header-spacer" />}
     </header>
 
     <div className={`employer-menu-overlay${open ? " is-open" : ""}`} aria-hidden={!open}>
@@ -165,7 +174,7 @@ export default function EmployerMobileShell({
       >
         <div className="employer-menu-top">
           <div className="employer-menu-heading">
-            <Link to="/employer/dashboard" onClick={closeMobile} className="employer-brand">GOLESKA</Link>
+            <BrandWordmark onClick={closeMobile} />
             <button ref={closeRef} className="employer-menu-close" type="button" onClick={closeMobile} title="Close navigation" aria-label="Close navigation">
               <X size={20} />
             </button>
@@ -202,11 +211,17 @@ export default function EmployerMobileShell({
             })}
           </nav>
         </div>
+        {sidebarSection && <div className="employer-menu-section">{sidebarSection({ closeMobile })}</div>}
         <div className="employer-menu-bottom">
-          <Link
-            to={identityHref}
-            onClick={closeMobile}
-            aria-current={identityActive ? "page" : undefined}
+          {accountMenuOpen && <div className="employer-account-menu" role="menu" aria-label="Account">
+            <button type="button" role="menuitem" onClick={() => { closeMobile(); navigate(identityHref); }}>Profile</button>
+            <button type="button" role="menuitem" onClick={() => void logoutFromShell()}>Logout</button>
+          </div>}
+          <button
+            type="button"
+            onClick={() => setAccountMenuOpen((value) => !value)}
+            aria-haspopup="menu"
+            aria-expanded={accountMenuOpen}
             title={`${displayName} · ${displayType}`}
             className={`employer-profile-identity${identityActive ? " is-active" : ""}`}
           >
@@ -217,8 +232,7 @@ export default function EmployerMobileShell({
               <strong>{displayName}</strong>
               <span>{displayType}</span>
             </span>
-          </Link>
-          <div className="employer-account-actions">{renderAccountActions()}</div>
+          </button>
         </div>
       </aside>
     </div>
