@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, CheckCircle2, FileText, Loader2, Mail, Phone, Shield, ShieldAlert, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import apiClient from "@/lib/api";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "@/lib/contact-info";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
 
 export default function DeleteAccountPage() {
@@ -17,19 +19,29 @@ export default function DeleteAccountPage() {
 
   const handleOfflineSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!offlineMobile.trim() && !offlineEmail.trim()) {
-      setOfflineError("Please enter your registered mobile number or email address.");
+    if (!offlineEmail.trim()) {
+      setOfflineError("Please enter an email address so we can verify and confirm your request.");
       return;
     }
     setOfflineError("");
     setIsSubmittingOffline(true);
 
     try {
-      // Allow user to submit a deletion ticket or request even if uninstalled
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      // Stored in contact_inquiries and emailed to the office; no sign-in needed.
+      const response = await apiClient.post("/api/v1/contact", {
+        name: "Account deletion request",
+        company: null,
+        email: offlineEmail.trim(),
+        message: [
+          "ACCOUNT DELETION REQUEST (website form)",
+          `Registered mobile: ${offlineMobile.trim() || "not provided"}`,
+          `Reason: ${offlineReason.trim() || "not provided"}`,
+        ].join("\n").slice(0, 2000),
+      });
+      if (!response.data?.success) throw new Error("DELETION_REQUEST_NOT_STORED");
       setOfflineSubmitted(true);
     } catch {
-      setOfflineError("Failed to submit deletion request. Please contact support@gleska.in directly.");
+      setOfflineError(`Failed to submit deletion request. Please email ${CONTACT_EMAIL} directly.`);
     } finally {
       setIsSubmittingOffline(false);
     }
@@ -184,13 +196,14 @@ export default function DeleteAccountPage() {
 
                     <div>
                       <label htmlFor="offline-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Registered Email Address:
+                        Registered Email Address (required):
                       </label>
                       <div className="relative mt-1">
                         <Mail size={16} className="absolute left-3 top-3 text-slate-400" />
                         <input
                           id="offline-email"
                           type="email"
+                          required
                           value={offlineEmail}
                           onChange={(e) => setOfflineEmail(e.target.value)}
                           placeholder="you@example.com"
@@ -241,8 +254,8 @@ export default function DeleteAccountPage() {
               <Mail size={16} className="shrink-0 text-slate-400" />
               <span>
                 Need direct assistance? You can also email our privacy team directly at{" "}
-                <a href="mailto:support@gleska.in" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
-                  support@gleska.in
+                <a href={CONTACT_EMAIL_HREF} className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
+                  {CONTACT_EMAIL}
                 </a>
               </span>
             </div>
