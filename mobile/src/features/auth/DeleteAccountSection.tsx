@@ -3,6 +3,7 @@ import { AlertTriangle, LoaderCircle, ShieldAlert, Trash2, X } from "lucide-reac
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import { ApiError } from "../../lib/api";
+import { PRIVACY_POLICY_URL } from "../../config/contact";
 import "./DeleteAccountSection.css";
 
 interface DeleteAccountSectionProps {
@@ -100,6 +101,7 @@ export default function DeleteAccountSection({
         <Trash2 size={16} />
         <span>Delete Account</span>
       </button>
+      <a className="delete-account-description" href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">Privacy Policy</a>
 
       {/* Confirmation Dialog Modal */}
       {isOpen && (

@@ -1,3 +1,4 @@
+import { PRIVACY_POLICY_URL } from "../../config/contact";
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Building2, Eye, EyeOff, LoaderCircle, Mail, Phone, UserRound } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -31,7 +32,7 @@ function workerSignupPath(requestedNext: string | null) {
 function MobileHeader({ signup = false }: { signup?: boolean }) {
   return <header className={`auth-header${signup ? " auth-header-signup" : ""}`}>
     <Link to="/" className="brand-lockup" aria-label="GOLESKA welcome">
-      <img src="/favicon.ico" alt="" width="36" height="36" />
+      <img src="/logo.png" alt="" width="36" height="36" />
       <span>GOLESKA</span>
     </Link>
     <LanguageSelector />
@@ -50,7 +51,7 @@ export function WelcomeScreen() {
   return <main className="welcome-page">
     <div className="welcome-content">
       <header className="welcome-brand" aria-label="GOLESKA">
-        <img src="/favicon.ico" alt="" width="48" height="48" />
+        <img src="/logo.png" alt="" width="48" height="48" />
         <span>GOLESKA</span>
       </header>
       <section className="welcome-message" aria-labelledby="welcome-title">
@@ -424,7 +425,7 @@ function AuthForm({ role, accountType, initialSignup = false, onChooseSignup }: 
         {signup && <AuthPasswordField label={t("auth.passwordLabel")} value={password} onChange={setPassword} autoComplete="new-password" strength minLength={8} maxLength={128} />}
         {signup && <AuthPasswordField label={t("auth.confirmPasswordLabel")} value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" minLength={8} maxLength={128} />}
         {signup && <span className="auth-input-with-icon"><span className="phone-prefix">+91</span><input className="auth-input" aria-label={t("auth.mobileLabel")} placeholder={t("auth.mobileLabel")} inputMode="numeric" autoComplete="tel-national" value={mobile} onChange={(event) => setMobile(event.target.value.replace(/\D/g, "").slice(0, 10))} required /></span>}
-        {signup && <label className="terms-check"><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} /><span>{t("auth.termsAccepted")} <a href="https://www.goleska.in/terms" target="_blank" rel="noreferrer">Terms & Conditions</a></span></label>}
+        {signup && <label className="terms-check"><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} /><span>{t("auth.termsAccepted")} <a href="https://www.goleska.in/terms" target="_blank" rel="noreferrer">Terms & Conditions</a> · <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">Privacy Policy</a></span></label>}
         <InlineError>{visibleError}</InlineError>
         <ConfigurationNotice needsSupabase={needsSupabase} needsMsg91={needsMsg91} />
         <button className="auth-primary" type="submit" disabled={busy || missingBackendConfiguration() || (needsSupabase && missingSupabaseConfiguration()) || (needsMsg91 && missingMsg91Configuration()) || (signup && !termsAccepted)}>
@@ -438,7 +439,7 @@ function AuthForm({ role, accountType, initialSignup = false, onChooseSignup }: 
         <button className="auth-secondary" type="button" disabled={busy || missingSupabaseConfiguration()} onClick={() => void google()}>
           <GoogleMark /> {t("auth.googleButton")}
         </button>
-        <p className="auth-footnote">{t("auth.securityText")}</p>
+        <p className="auth-footnote">{t("auth.securityText")} · <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">Privacy Policy</a></p>
       </>}
     </>}
   </>;

@@ -126,8 +126,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return state;
   };
 
-  const refreshAuth = async () => {
-    const state = await apiGet<AuthStateResponse>("/api/v1/auth/me");
+  const refreshAuth = async (timeoutMs?: number) => {
+    const state = await apiGet<AuthStateResponse>("/api/v1/auth/me", { timeoutMs });
     return applyAuthState(state);
   };
 
@@ -163,7 +163,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        const state = await refreshAuth();
+        // Don't hold the first screen for long; later requests allow for a slow server start.
+        const state = await refreshAuth(20000);
         if (disposed) return;
         applyAuthState(state);
       } catch (restoreError) {
@@ -176,7 +177,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await getSupabaseClient().auth.signOut();
           }
         } else {
-          setError(errorMessage(restoreError));
+          // No OTP was requested yet, so don't show an OTP message for a slow or unreachable server.
+          setError(restoreError instanceof ApiError
+            ? errorMessage(restoreError)
+            : "We couldn't reach GOLESKA. Check your internet, wait a minute and try again.");
         }
       } finally {
         if (!disposed) setIsLoading(false);

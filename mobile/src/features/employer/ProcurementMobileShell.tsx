@@ -113,7 +113,7 @@ export default function ProcurementMobileShell({ children }: { children: ReactNo
           <Menu size={21} aria-hidden="true" />
         </button>
         <Link to="/procurement" className="procurement-dashboard-brand">
-          <img src="/favicon.ico" alt="" />
+          <img src="/logo.png" alt="" />
           <span>
             <strong>GOLESKA</strong>
             <small>PROCUREMENT</small>
@@ -142,7 +142,7 @@ export default function ProcurementMobileShell({ children }: { children: ReactNo
           <div className="procurement-menu-top">
             <div className="procurement-menu-heading">
               <Link to="/procurement" onClick={closeMenu} className="procurement-menu-brand">
-                <img className="procurement-menu-logo" src="/favicon.ico" alt="" />
+                <img className="procurement-menu-logo" src="/logo.png" alt="" />
                 <span>
                   <strong>PROCUREMENT</strong>
                   <small>Autonomous AI</small>

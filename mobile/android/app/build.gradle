@@ -20,7 +20,7 @@ android {
     productFlavors {
         worker {
             dimension "gleskaApp"
-            applicationId "com.gleska.worker"
+            applicationId "com.gleska.workers"
             manifestPlaceholders = [appAuthScheme: "com.gleska.worker"]
         }
         employer {

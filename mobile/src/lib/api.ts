@@ -55,7 +55,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new Error("The GOLESKA API URL is not configured for this build.");
   }
 
-  const { body, skipSupabaseAuth = false, timeoutMs = 20000, headers: inputHeaders, ...requestOptions } = options;
+  const { body, skipSupabaseAuth = false, timeoutMs = 60000, headers: inputHeaders, ...requestOptions } = options;
   const headers = new Headers(inputHeaders);
   headers.set("Accept", "application/json");
   const formDataBody = typeof FormData !== "undefined" && body instanceof FormData ? body : undefined;
